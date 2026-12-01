@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Territory Change — Live Monthly Tracker</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS for Excel (.xlsx) Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Custom Checkbox Styling for Screen */
+    .custom-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.35rem;
+      height: 1.35rem;
+      border: 2px solid #cbd5e1;
+      border-radius: 0.375rem;
+      background-color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease-in-out;
+    }
+    .custom-checkbox:hover {
+      border-color: #4f46e5;
+    }
+    .custom-checkbox:checked {
+      background-color: #4f46e5;
+      border-color: #4f46e5;
+    }
+    .custom-checkbox:checked::after {
+      content: '';
+      width: 0.38rem;
+      height: 0.68rem;
+      border: solid #ffffff;
+      border-width: 0 2.5px 2.5px 0;
+      transform: rotate(45deg);
+      margin-bottom: 2px;
+    }
+
+    /* Strictly bottom-aligned merged signature cells on screen & print */
+    .sig-cell-bottom {
+      vertical-align: bottom !important;
+    }
+
+    /* Print-only elements hidden on screen */
+    .print-only {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       EXECUTIVE 1-PAGE FULL A4 PRINT / PDF STYLES
+       ========================================================================= */
+    @page {
+      size: A4 portrait;
+      margin: 7mm 9mm;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+        font-size: 8.5pt !important;
+        line-height: 1.18 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      /* Always print all depots even when filtered or searched on screen */
+      tr.depot-row {
+        display: table-row !important;
+      }
+
+      .print-container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+      }
+
+      .print-table-wrapper {
+        overflow: visible !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* Executive Print Header */
+      .print-exec-header {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        border-top: 4.5px solid #0f172a !important;
+        border-bottom: 1.5px solid #cbd5e1 !important;
+        padding: 7px 0 7px 0 !important;
+        margin-bottom: 8px !important;
+      }
+
+      .print-exec-title {
+        font-size: 13.5pt !important;
+        font-weight: 800 !important;
+        color: #0f172a !important;
+        letter-spacing: 0.4px !important;
+        text-transform: uppercase !important;
+        margin: 0 !important;
+      }
+
+      .print-exec-subtitle {
+        font-size: 7.6pt !important;
+        color: #475569 !important;
+        margin-top: 2px !important;
+      }
+
+      .print-meta-box {
+        display: flex !important;
+        gap: 14px !important;
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 4px !important;
+        padding: 5px 11px !important;
+      }
+
+      .print-meta-item {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+
+      .print-meta-label {
+        font-size: 6.3pt !important;
+        font-weight: 700 !important;
+        color: #64748b !important;
+        text-transform: uppercase !important;
+      }
+
+      .print-meta-val {
+        font-size: 8.2pt !important;
+        font-weight: 700 !important;
+        color: #0f172a !important;
+      }
+
+      /* Main Print Table — Calibrated to fill 1 full A4 page nicely */
+      table.print-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        table-layout: fixed !important;
+        margin-bottom: 0 !important;
+      }
+
+      table.print-table th {
+        background-color: #0f172a !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        font-size: 7.8pt !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.3px !important;
+        padding: 5px 5px !important;
+        border: 1px solid #0f172a !important;
+        text-align: center !important;
+      }
+
+      table.print-table td {
+        border: 1px solid #cbd5e1 !important;
+        padding: 3.8px 5px !important;
+        height: 23.5px !important;
+        font-size: 8.2pt !important;
+        color: #0f172a !important;
+        vertical-align: middle !important;
+      }
+
+      /* Alternating Group Shading & Darker Group Dividers */
+      tr.group-shade-even td {
+        background-color: #ffffff !important;
+      }
+      tr.group-shade-odd td {
+        background-color: #f8fafc !important;
+      }
+      tr.group-last-row td {
+        border-bottom: 1.6px solid #475569 !important;
+      }
+
+      .col-code { width: 10%; text-align: center !important; font-weight: 700 !important; }
+      .col-name { width: 20%; text-align: left !important; font-weight: 600 !important; }
+      .col-assign { width: 16%; text-align: left !important; font-weight: 600 !important; }
+      .col-check { width: 9%; text-align: center !important; }
+      .col-sig {
+        width: 27%;
+        padding: 3px 8px 3px 8px !important;
+        vertical-align: bottom !important;
+      }
+
+      .print-yes {
+        font-weight: 700 !important;
+        color: #15803d !important;
+        font-size: 8.3pt !important;
+      }
+      .print-no {
+        font-weight: 700 !important;
+        color: #dc2626 !important;
+        font-size: 8.3pt !important;
+      }
+
+      /* Bottom-aligned Signature Line inside merged cells */
+      .print-sig-line-wrap {
+        width: 100% !important;
+        text-align: center !important;
+        padding-top: 2px !important;
+      }
+
+      .print-sig-dashed {
+        border-top: 1px dashed #64748b !important;
+        padding-top: 2px !important;
+        font-size: 7.5pt !important;
+        color: #0f172a !important;
+        white-space: nowrap !important;
+      }
+
+      .print-sig-placeholder {
+        border-top: 1px dashed #64748b !important;
+        padding-top: 2px !important;
+        font-size: 7pt !important;
+        color: #64748b !important;
+        font-style: italic !important;
+      }
+
+      /* Divisional Summary Section — Strict 12px gap below main table */
+      .print-summary-section {
+        margin-top: 12px !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+
+      .print-summary-heading {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        font-size: 8.2pt !important;
+        font-weight: 800 !important;
+        color: #0f172a !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.4px !important;
+        margin-bottom: 5px !important;
+      }
+
+      .print-summary-bar {
+        display: inline-block !important;
+        width: 3px !important;
+        height: 11px !important;
+        background-color: #0f172a !important;
+      }
+
+      table.print-summary-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        table-layout: fixed !important;
+      }
+
+      table.print-summary-table th {
+        background-color: #0f172a !important;
+        color: #ffffff !important;
+        font-size: 7.7pt !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        padding: 4.5px 8px !important;
+        border: 1px solid #0f172a !important;
+        text-align: left !important;
+      }
+
+      table.print-summary-table th.sig-th {
+        text-align: center !important;
+      }
+
+      table.print-summary-table td {
+        border: 1px solid #cbd5e1 !important;
+        padding: 4px 8px !important;
+        font-size: 8.4pt !important;
+        color: #0f172a !important;
+        height: 54px !important;
+        min-height: 54px !important;
+        vertical-align: middle !important;
+        background-color: #ffffff !important;
+      }
+
+      table.print-summary-table td.summary-sig-td {
+        vertical-align: bottom !important;
+        padding: 4px 10px 4px 10px !important;
+      }
+
+      /* Executive Print Footer */
+      .print-exec-footer {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        margin-top: 9px !important;
+        padding-top: 5px !important;
+        border-top: 1px solid #cbd5e1 !important;
+        font-size: 7.2pt !important;
+        color: #64748b !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+
+  <!-- Toast Notification Container (Screen Only) -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Container -->
+  <div class="print-container max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+    <!-- =====================================================================
+         SCREEN HEADER & CONTROLS (Hidden in Print)
+         ===================================================================== -->
+    <header class="no-print bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-6 mb-5">
+      <!-- Row 1: Title + Live Sync Badge + Action Buttons -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-900 text-white shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </span>
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Customer Territory Change</h1>
+              <!-- Live Connection Status Indicator -->
+              <span id="live-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                Connecting...
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Monthly Depot Verification &amp; Authorization Sheet</p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="btn-export-excel"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Export Excel (.xlsx)
+          </button>
+
+          <button
+            id="btn-print"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Print / Save PDF
+          </button>
+
+          <button
+            id="btn-manage"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-sm font-medium shadow-xs transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Manage Depots
+          </button>
+
+          <button
+            id="btn-reset"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-sm font-medium transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reset Month
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Full-Width Overall Completion Progress Card -->
+      <div class="w-full mt-4 p-4 rounded-xl bg-slate-50/90 border border-slate-200/80">
+        <div class="flex items-center justify-between text-sm mb-2">
+          <span class="font-semibold text-slate-700">Overall Completion Progress</span>
+          <span id="progress-percent" class="font-bold text-indigo-600 text-base">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 mt-2.5">
+          <span id="badge-tasks" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700 shadow-2xs">
+            Tasks Done: 0 / 81
+          </span>
+          <span id="badge-depots" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700 shadow-2xs">
+            Depots Checked: 0 / 27
+          </span>
+          <span id="badge-signed" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700 shadow-2xs">
+            Signed Groups: 0 / 7
+          </span>
+        </div>
+      </div>
+
+      <!-- Row 3: Filter & Period Controls Bar -->
+      <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Month Selector -->
+        <div>
+          <label for="select-month" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Month</label>
+          <select
+            id="select-month"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          >
+            <option value="January">January</option>
+            <option value="February">February</option>
+            <option value="March">March</option>
+            <option value="April">April</option>
+            <option value="May">May</option>
+            <option value="June">June</option>
+            <option value="July">July</option>
+            <option value="August">August</option>
+            <option value="September">September</option>
+            <option value="October">October</option>
+            <option value="November">November</option>
+            <option value="December">December</option>
+          </select>
+        </div>
+
+        <!-- Year Input -->
+        <div>
+          <label for="input-year" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Year</label>
+          <input
+            id="input-year"
+            type="number"
+            min="2020"
+            max="2099"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+        </div>
+
+        <!-- Assign To Filter -->
+        <div>
+          <label for="filter-assign" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Filter by Assign To</label>
+          <select
+            id="filter-assign"
+            class="w-full rounded-xl border border-slate-300 bg-indigo-50/50 px-3 py-2 text-sm font-semibold text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          >
+            <option value="ALL">All Assignees (27 Depots)</option>
+          </select>
+        </div>
+
+        <!-- Quick Search -->
+        <div>
+          <label for="input-search" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Quick Search</label>
+          <input
+            id="input-search"
+            type="text"
+            placeholder="Code, depot, or assignee..."
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         EXECUTIVE PRINT-ONLY DOCUMENT HEADER
+         ===================================================================== -->
+    <div class="print-only print-exec-header">
+      <div>
+        <h1 class="print-exec-title">CUSTOMER TERRITORY CHANGE</h1>
+        <p class="print-exec-subtitle">Official Monthly Depot Verification &amp; Authorization Sheet</p>
+      </div>
+      <div class="print-meta-box">
+        <div class="print-meta-item">
+          <span class="print-meta-label">Reporting Period</span>
+          <span id="print-meta-period" class="print-meta-val">December' 2026</span>
+        </div>
+        <div class="print-meta-item">
+          <span class="print-meta-label">Total Depots</span>
+          <span id="print-meta-depots" class="print-meta-val">27</span>
+        </div>
+        <div class="print-meta-item">
+          <span class="print-meta-label">Print Date</span>
+          <span id="print-meta-date" class="print-meta-val">01-Dec-2026</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MAIN DEPOT TRACKING TABLE (Grouped by Assignee with Merged Signature)
+         ===================================================================== -->
+    <section class="print-table-wrapper bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden mb-3">
+      <div class="overflow-x-auto">
+        <table class="print-table w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-900 text-white text-xs font-semibold uppercase tracking-wider">
+              <th class="col-code py-3.5 px-3 text-center">Depot Code</th>
+              <th class="col-name py-3.5 px-3">Depot Name</th>
+              <th class="col-assign py-3.5 px-3">Assign To</th>
+              <th class="col-check py-3.5 px-2 text-center">AG</th>
+              <th class="col-check py-3.5 px-2 text-center">ONCO</th>
+              <th class="col-check py-3.5 px-2 text-center">OPHTHA</th>
+              <th class="col-sig py-3.5 px-3 text-center">Signature</th>
+            </tr>
+          </thead>
+          <tbody id="depot-table-body" class="divide-y divide-slate-200 text-sm">
+            <!-- Dynamically rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         DIVISIONAL SUMMARY & AUTHORIZATION (Pharma & DNR)
+         ===================================================================== -->
+    <section class="print-summary-section bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5">
+      <div class="flex items-center gap-2 mb-3 no-print">
+        <span class="w-1 h-4 bg-slate-900 rounded-full"></span>
+        <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Divisional Summary &amp; Authorization</h2>
+      </div>
+
+      <!-- Print-only section heading -->
+      <div class="print-only print-summary-heading">
+        <span class="print-summary-bar"></span>
+        <span>DIVISIONAL SUMMARY &amp; AUTHORIZATION</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="print-summary-table w-full text-left border-collapse border border-slate-200 rounded-xl overflow-hidden">
+          <thead>
+            <tr class="bg-slate-900 text-white text-xs font-semibold uppercase tracking-wider">
+              <th class="py-2.5 px-4 w-[12%]">Depot</th>
+              <th class="py-2.5 px-4 w-[18%]">Division</th>
+              <th class="py-2.5 px-4 w-[38%]">Done by</th>
+              <th class="sig-th py-2.5 px-4 w-[32%] text-center">Signature</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-sm">
+            <!-- Pharma Row -->
+            <tr class="bg-white">
+              <td class="py-3 px-4 font-semibold text-slate-700">All</td>
+              <td class="py-3 px-4 font-bold text-slate-900">Pharma</td>
+              <td class="py-3 px-4">
+                <input
+                  id="input-pharma-done"
+                  type="text"
+                  placeholder="Enter name..."
+                  class="no-print w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <span id="print-pharma-done" class="print-only font-semibold text-slate-900"></span>
+              </td>
+              <td class="summary-sig-td sig-cell-bottom align-bottom py-2 px-4 text-center" valign="bottom">
+                <!-- Screen Signature UI -->
+                <div id="screen-sig-pharma" class="no-print flex flex-col justify-end items-center min-h-[52px]"></div>
+                <!-- Print Signature UI -->
+                <div id="print-sig-pharma" class="print-only print-sig-line-wrap"></div>
+              </td>
+            </tr>
+            <!-- DNR Row -->
+            <tr class="bg-slate-50/40">
+              <td class="py-3 px-4 font-semibold text-slate-700">All</td>
+              <td class="py-3 px-4 font-bold text-slate-900">DNR</td>
+              <td class="py-3 px-4">
+                <input
+                  id="input-dnr-done"
+                  type="text"
+                  placeholder="Enter name..."
+                  class="no-print w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <span id="print-dnr-done" class="print-only font-semibold text-slate-900"></span>
+              </td>
+              <td class="summary-sig-td sig-cell-bottom align-bottom py-2 px-4 text-center" valign="bottom">
+                <!-- Screen Signature UI -->
+                <div id="screen-sig-dnr" class="no-print flex flex-col justify-end items-center min-h-[52px]"></div>
+                <!-- Print Signature UI -->
+                <div id="print-sig-dnr" class="print-only print-sig-line-wrap"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Executive Print Footer -->
+    <div class="print-only print-exec-footer">
+      <span>Customer Territory Change &bull; Official Monthly Checklist</span>
+      <span>Page 1 of 1</span>
+    </div>
+
+    <!-- Screen Footer Note -->
+    <footer class="no-print mt-6 text-center text-xs text-slate-400">
+      Connected to Firebase Realtime Database &bull; Changes sync automatically across all devices with offline local fallback.
+    </footer>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 1A: FIRST-TIME SET UP ADMIN PIN (Screen Only)
+       ======================================================================= -->
+  <div id="modal-pin-setup" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-6">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </span>
+          <h3 class="text-lg font-bold text-slate-900">Set Up Admin PIN</h3>
+        </div>
+        <button type="button" id="btn-close-pin-setup" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">Create a private PIN to protect Manage Depots &amp; Reset Month.</p>
+
+      <form id="form-pin-setup" class="space-y-3.5" autocomplete="off">
+        <div>
+          <label for="setup-pin-new" class="block text-xs font-semibold text-slate-600 mb-1">New Admin PIN</label>
+          <div class="relative">
+            <input
+              id="setup-pin-new"
+              type="password"
+              minlength="4"
+              required
+              placeholder="Minimum 4 characters or digits"
+              class="w-full rounded-xl border border-slate-300 pl-3.5 pr-10 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <button
+              type="button"
+              data-toggle-password="setup-pin-new"
+              class="toggle-pw-btn absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+              aria-label="Toggle password visibility"
+            >
+              <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="setup-pin-confirm" class="block text-xs font-semibold text-slate-600 mb-1">Confirm Admin PIN</label>
+          <div class="relative">
+            <input
+              id="setup-pin-confirm"
+              type="password"
+              minlength="4"
+              required
+              placeholder="Re-enter your Admin PIN"
+              class="w-full rounded-xl border border-slate-300 pl-3.5 pr-10 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <button
+              type="button"
+              data-toggle-password="setup-pin-confirm"
+              class="toggle-pw-btn absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+              aria-label="Toggle password visibility"
+            >
+              <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="setup-pin-error" class="text-xs text-rose-600 font-medium hidden"></p>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" id="btn-cancel-pin-setup" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">
+            Save PIN &amp; Continue
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 1B: ADMIN PIN VERIFICATION (No default PIN, no visible PIN hint)
+       ======================================================================= -->
+  <div id="modal-pin" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-6">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 text-slate-700">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </span>
+          <h3 id="pin-modal-title" class="text-lg font-bold text-slate-900">Admin Verification</h3>
+        </div>
+        <button type="button" id="btn-close-pin" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p id="pin-modal-desc" class="text-sm text-slate-600 mb-4">Enter your Admin PIN to continue.</p>
+
+      <div class="relative">
+        <input
+          id="input-admin-pin"
+          type="password"
+          autocomplete="off"
+          placeholder="Enter Admin PIN"
+          class="w-full text-center tracking-[0.25em] text-lg font-bold rounded-xl border border-slate-300 pl-4 pr-10 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+        <button
+          type="button"
+          data-toggle-password="input-admin-pin"
+          class="toggle-pw-btn absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+          aria-label="Toggle password visibility"
+        >
+          <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+          </svg>
+        </button>
+      </div>
+      <p id="pin-error-msg" class="text-xs text-rose-600 font-medium text-center mt-2 hidden">Incorrect PIN. Please try again.</p>
+
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button type="button" id="btn-cancel-pin" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" id="btn-verify-pin" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">
+          Verify
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: SIGNATURE CONFIRMATION / EDIT (Screen Only)
+       ======================================================================= -->
+  <div id="modal-sig" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-6">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900">Confirm Signature</h3>
+        <button type="button" id="btn-close-sig" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">Name &amp; Date will appear at the very bottom of the signature cell when printed, leaving blank space above for handwritten signature.</p>
+
+      <div class="space-y-3">
+        <div>
+          <label for="sig-name-input" class="block text-xs font-semibold text-slate-600 mb-1">Signer Name</label>
+          <input id="sig-name-input" type="text" placeholder="Enter your name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="sig-date-input" class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+          <input id="sig-date-input" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button type="button" id="btn-cancel-sig" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" id="btn-save-sig" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">
+          Confirm Sign
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 3: MANAGE DEPOTS & ADMIN PIN SECURITY (Tabbed Admin Modal)
+       ======================================================================= -->
+  <div id="modal-manage" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 pt-4 pb-0 border-b border-slate-200 bg-slate-50">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Admin Management</h3>
+            <p class="text-xs text-slate-500">Manage depots, assignees, and Admin PIN security settings.</p>
+          </div>
+          <button type="button" id="btn-close-manage" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="flex items-center gap-1 -mb-px">
+          <button
+            type="button"
+            id="tab-btn-depots"
+            class="px-4 py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition cursor-pointer"
+          >
+            Depots List
+          </button>
+          <button
+            type="button"
+            id="tab-btn-security"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Admin PIN Security
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1 PANEL: DEPOTS LIST -->
+      <div id="tab-panel-depots" class="flex-1 flex flex-col overflow-hidden">
+        <!-- Add New Depot Form -->
+        <div class="p-4 sm:px-5 bg-indigo-50/40 border-b border-slate-200">
+          <form id="form-add-depot" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Depot Code</label>
+              <input id="new-depot-code" type="text" required placeholder="e.g. 1337" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Depot Name</label>
+              <input id="new-depot-name" type="text" required placeholder="e.g. Savar" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Assign To</label>
+              <input id="new-depot-assign" type="text" required placeholder="e.g. Mamun" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <button type="submit" class="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
+                + Add
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Existing Depots List -->
+        <div class="flex-1 overflow-y-auto p-4 sm:px-5">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="text-xs font-semibold text-slate-500 uppercase border-b border-slate-200">
+                <th class="py-2 pr-2 w-24">Code</th>
+                <th class="py-2 px-2">Depot Name</th>
+                <th class="py-2 px-2">Assign To</th>
+                <th class="py-2 pl-2 text-right w-24">Action</th>
+              </tr>
+            </thead>
+            <tbody id="manage-depot-list" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2 PANEL: ADMIN PIN SECURITY -->
+      <div id="tab-panel-security" class="hidden flex-1 overflow-y-auto p-5 sm:p-6">
+        <div class="max-w-md mx-auto bg-slate-50 border border-slate-200 rounded-2xl p-5">
+          <h4 class="text-base font-bold text-slate-900 mb-1">Change Admin PIN</h4>
+          <p class="text-xs text-slate-500 mb-4">Your PIN is securely hashed with SHA-256 before saving to Firebase. Plaintext PINs are never stored.</p>
+
+          <form id="form-change-pin" class="space-y-3.5" autocomplete="off">
+            <div>
+              <label for="change-pin-current" class="block text-xs font-semibold text-slate-600 mb-1">Current PIN</label>
+              <div class="relative">
+                <input
+                  id="change-pin-current"
+                  type="password"
+                  required
+                  placeholder="Enter current Admin PIN"
+                  class="w-full rounded-xl border border-slate-300 bg-white pl-3.5 pr-10 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  type="button"
+                  data-toggle-password="change-pin-current"
+                  class="toggle-pw-btn absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                  aria-label="Toggle password visibility"
+                >
+                  <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="change-pin-new" class="block text-xs font-semibold text-slate-600 mb-1">New PIN (min 4 characters)</label>
+              <div class="relative">
+                <input
+                  id="change-pin-new"
+                  type="password"
+                  minlength="4"
+                  required
+                  placeholder="Enter new Admin PIN"
+                  class="w-full rounded-xl border border-slate-300 bg-white pl-3.5 pr-10 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  type="button"
+                  data-toggle-password="change-pin-new"
+                  class="toggle-pw-btn absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                  aria-label="Toggle password visibility"
+                >
+                  <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="change-pin-confirm" class="block text-xs font-semibold text-slate-600 mb-1">Confirm New PIN</label>
+              <div class="relative">
+                <input
+                  id="change-pin-confirm"
+                  type="password"
+                  minlength="4"
+                  required
+                  placeholder="Re-enter new Admin PIN"
+                  class="w-full rounded-xl border border-slate-300 bg-white pl-3.5 pr-10 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  type="button"
+                  data-toggle-password="change-pin-confirm"
+                  class="toggle-pw-btn absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                  aria-label="Toggle password visibility"
+                >
+                  <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <p id="change-pin-error" class="text-xs text-rose-600 font-medium hidden"></p>
+            <p id="change-pin-success" class="text-xs text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 hidden"></p>
+
+            <button
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+            >
+              Update Admin PIN
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          id="btn-restore-defaults"
+          class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer"
+        >
+          Restore Default 27 Depots
+        </button>
+        <button
+          type="button"
+          id="btn-done-manage"
+          class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer"
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 4: GENERIC CONFIRMATION DIALOG (Replaces native confirm())
+       ======================================================================= -->
+  <div id="modal-confirm" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-6">
+      <h3 id="confirm-title" class="text-lg font-bold text-slate-900 mb-2">Confirm Action</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mb-5">Are you sure?</p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button type="button" id="btn-cancel-confirm" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" id="btn-confirm-yes" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       FIREBASE REALTIME DATABASE MODULE & APPLICATION LOGIC (SDK v13.4.0)
+       ======================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      set,
+      update,
+      get
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+    // =========================================================================
+    // 1. FIREBASE CONFIGURATION & INITIALIZATION
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCUbSZfG5jueBlAzF9VzBzxhwxUqVXTudU",
+      authDomain: "territory-change.firebaseapp.com",
+      databaseURL: "https://territory-change-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "territory-change",
+      storageBucket: "territory-change.firebasestorage.app",
+      messagingSenderId: "818803984371",
+      appId: "1:818803984371:web:cf370abd15c2e88c757486"
+    };
+
+    const LS_STATE_KEY = 'ctc_board_state';
+    const LS_PIN_HASH_KEY = 'ctc_admin_pin_hash';
+
+    let app = null;
+    let db = null;
+    let stateRef = null;
+    let pinHashRef = null;
+    let connectedRef = null;
+    let isFirebaseConnected = false;
+
+    try {
+      app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
+      stateRef = ref(db, 'territoryChange/state');
+      pinHashRef = ref(db, 'territoryChange/settings/adminPinHash');
+      connectedRef = ref(db, '.info/connected');
+    } catch (initErr) {
+      console.error('Firebase initialization failed; running in Local Mode:', initErr);
+    }
+
+    // =========================================================================
+    // 2. SHA-256 HASHING (Web Crypto + Pure-JS Fallback for file:// / HTTP)
+    // =========================================================================
+    /**
+     * Pure-JS FIPS 180-4 SHA-256 fallback so hashing works even on file:// URLs
+     */
+    function sha256PureJS(inputStr) {
+      const bytes = [];
+      for (let i = 0; i < inputStr.length; i++) {
+        let code = inputStr.charCodeAt(i);
+        if (code < 0x80) {
+          bytes.push(code);
+        } else if (code < 0x800) {
+          bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+        } else if (code < 0xd800 || code >= 0xe000) {
+          bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+        } else {
+          i++;
+          code = 0x10000 + (((code & 0x3ff) << 10) | (inputStr.charCodeAt(i) & 0x3ff));
+          bytes.push(
+            0xf0 | (code >> 18),
+            0x80 | ((code >> 12) & 0x3f),
+            0x80 | ((code >> 6) & 0x3f),
+            0x80 | (code & 0x3f)
+          );
+        }
+      }
+
+      const K = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ];
+
+      const H = [
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+      ];
+
+      const bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while ((bytes.length % 64) !== 56) {
+        bytes.push(0);
+      }
+
+      const highBits = Math.floor(bitLen / 0x100000000);
+      const lowBits = bitLen >>> 0;
+      bytes.push(
+        (highBits >>> 24) & 0xff, (highBits >>> 16) & 0xff, (highBits >>> 8) & 0xff, highBits & 0xff,
+        (lowBits >>> 24) & 0xff, (lowBits >>> 16) & 0xff, (lowBits >>> 8) & 0xff, lowBits & 0xff
+      );
+
+      const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+      const W = new Array(64);
+
+      for (let offset = 0; offset < bytes.length; offset += 64) {
+        for (let i = 0; i < 16; i++) {
+          W[i] = (
+            (bytes[offset + i * 4] << 24) |
+            (bytes[offset + i * 4 + 1] << 16) |
+            (bytes[offset + i * 4 + 2] << 8) |
+            (bytes[offset + i * 4 + 3])
+          ) >>> 0;
+        }
+        for (let i = 16; i < 64; i++) {
+          const s0 = (rotr(7, W[i - 15]) ^ rotr(18, W[i - 15]) ^ (W[i - 15] >>> 3)) >>> 0;
+          const s1 = (rotr(17, W[i - 2]) ^ rotr(19, W[i - 2]) ^ (W[i - 2] >>> 10)) >>> 0;
+          W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+        }
+
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let i = 0; i < 64; i++) {
+          const S1 = (rotr(6, e) ^ rotr(11, e) ^ rotr(25, e)) >>> 0;
+          const ch = ((e & f) ^ ((~e) & g)) >>> 0;
+          const temp1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+          const S0 = (rotr(2, a) ^ rotr(13, a) ^ rotr(22, a)) >>> 0;
+          const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+          const temp2 = (S0 + maj) >>> 0;
+
+          h = g;
+          g = f;
+          f = e;
+          e = (d + temp1) >>> 0;
+          d = c;
+          c = b;
+          b = a;
+          a = (temp1 + temp2) >>> 0;
+        }
+
+        H[0] = (H[0] + a) >>> 0;
+        H[1] = (H[1] + b) >>> 0;
+        H[2] = (H[2] + c) >>> 0;
+        H[3] = (H[3] + d) >>> 0;
+        H[4] = (H[4] + e) >>> 0;
+        H[5] = (H[5] + f) >>> 0;
+        H[6] = (H[6] + g) >>> 0;
+        H[7] = (H[7] + h) >>> 0;
+      }
+
+      return H.map(v => v.toString(16).padStart(8, '0')).join('');
+    }
+
+    /**
+     * Computes SHA-256 hex digest using Web Crypto API with pure-JS fallback
+     */
+    async function hashPin(pin) {
+      const str = String(pin);
+      try {
+        if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === 'function') {
+          const encoder = new TextEncoder();
+          const data = encoder.encode(str);
+          const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {
+        // Fallback below for non-secure contexts
+      }
+      return sha256PureJS(str);
+    }
+
+    // =========================================================================
+    // 3. DEFAULT 27 DEPOTS (EXACT ORDER) & LOCAL FALLBACK HELPERS
+    // =========================================================================
+    const DEFAULT_DEPOTS = [
+      { code: '1313', name: 'Narayanganj', assignTo: 'Mamun' },
+      { code: '1316', name: 'Sylhet',      assignTo: 'Mamun' },
+      { code: '1331', name: 'Chandpur',    assignTo: 'Mamun' },
+      { code: '1332', name: 'B.Baria',     assignTo: 'Mamun' },
+      { code: '1335', name: 'Kushtia',     assignTo: 'Mamun' },
+      { code: '1312', name: 'Uttara',      assignTo: 'Masud Rana' },
+      { code: '1321', name: 'Rajshahi',    assignTo: 'Masud Rana' },
+      { code: '1327', name: 'Faridpur',    assignTo: 'Masud Rana' },
+      { code: '1323', name: 'Dinajpur',    assignTo: 'Monzur' },
+      { code: '1328', name: "Cox's Bazar", assignTo: 'Monzur' },
+      { code: '1333', name: 'Moulvibazar', assignTo: 'Monzur' },
+      { code: '1334', name: 'Kishoregonj', assignTo: 'Monzur' },
+      { code: '1336', name: 'Keraniganj',  assignTo: 'Monzur' },
+      { code: '1311', name: 'Dhanmondi',   assignTo: 'Mostafij' },
+      { code: '1317', name: 'Cumilla',     assignTo: 'Mostafij' },
+      { code: '1322', name: 'Rangpur',     assignTo: 'Mostafij' },
+      { code: '1329', name: 'Tangail',     assignTo: 'Mostafij' },
+      { code: '1320', name: 'Bogura',      assignTo: 'Shahria' },
+      { code: '1324', name: 'Jashore',     assignTo: 'Shahria' },
+      { code: '1325', name: 'Khulna',      assignTo: 'Shahria' },
+      { code: '1330', name: 'Pabna',       assignTo: 'Shahria' },
+      { code: '1318', name: 'Noakhali',    assignTo: 'Siddique' },
+      { code: '1326', name: 'Barishal',    assignTo: 'Siddique' },
+      { code: '1319', name: 'Feni',        assignTo: 'Zubair' },
+      { code: '1310', name: 'Paltan',      assignTo: 'Zubair' },
+      { code: '1314', name: 'Mymensingh',  assignTo: 'Zubair' },
+      { code: '1315', name: 'Chattagram',  assignTo: 'Zubair' }
+    ];
+
+    function buildInitialBoardData() {
+      const checks = {};
+      DEFAULT_DEPOTS.forEach(d => {
+        checks[d.code] = { AG: false, ONCO: false, OPHTHA: false };
+      });
+      return {
+        month: 'December',
+        year: '2026',
+        depots: JSON.parse(JSON.stringify(DEFAULT_DEPOTS)),
+        checks,
+        groupSignatures: {},
+        summary: {
+          Pharma: { doneBy: '', sigName: '', sigDate: '' },
+          DNR:    { doneBy: '', sigName: '', sigDate: '' }
+        }
+      };
+    }
+
+    function normalizeBoardData(val) {
+      if (!val || typeof val !== 'object') return buildInitialBoardData();
+      const rawDepots = val.depots
+        ? (Array.isArray(val.depots) ? val.depots.filter(Boolean) : Object.values(val.depots))
+        : JSON.parse(JSON.stringify(DEFAULT_DEPOTS));
+
+      return {
+        month: val.month || 'December',
+        year: val.year || '2026',
+        depots: rawDepots,
+        checks: val.checks || {},
+        groupSignatures: val.groupSignatures || {},
+        summary: {
+          Pharma: {
+            doneBy: (val.summary && val.summary.Pharma && val.summary.Pharma.doneBy) || '',
+            sigName: (val.summary && val.summary.Pharma && val.summary.Pharma.sigName) || '',
+            sigDate: (val.summary && val.summary.Pharma && val.summary.Pharma.sigDate) || ''
+          },
+          DNR: {
+            doneBy: (val.summary && val.summary.DNR && val.summary.DNR.doneBy) || '',
+            sigName: (val.summary && val.summary.DNR && val.summary.DNR.sigName) || '',
+            sigDate: (val.summary && val.summary.DNR && val.summary.DNR.sigDate) || ''
+          }
+        }
+      };
+    }
+
+    function loadStateFromLocal() {
+      try {
+        const raw = localStorage.getItem(LS_STATE_KEY);
+        if (raw) return normalizeBoardData(JSON.parse(raw));
+      } catch (e) {
+        // Ignore storage errors
+      }
+      return buildInitialBoardData();
+    }
+
+    function saveStateToLocal(state) {
+      try {
+        localStorage.setItem(LS_STATE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function loadPinHashFromLocal() {
+      try {
+        const hash = localStorage.getItem(LS_PIN_HASH_KEY);
+        return hash && hash.trim() ? hash.trim() : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function savePinHashToLocal(hash) {
+      try {
+        if (hash) {
+          localStorage.setItem(LS_PIN_HASH_KEY, hash);
+        } else {
+          localStorage.removeItem(LS_PIN_HASH_KEY);
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE
+    // =========================================================================
+    let boardState = loadStateFromLocal();
+    let adminPinHash = loadPinHashFromLocal();
+    let localFilterAssign = 'ALL';
+    let localSearchQuery = '';
+    let hasSeededInitial = false;
+    let hasEverConnected = false;
+
+    let pendingPinAction = null; // 'MANAGE' | 'RESET'
+    let editingSigTarget = null;
+    let pendingConfirmCallback = null;
+
+    // =========================================================================
+    // 5. UTILITY HELPERS
+    // =========================================================================
+    function getFormattedToday() {
+      const now = new Date();
+      const day = String(now.getDate()).padStart(2, '0');
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${day}-${months[now.getMonth()]}-${now.getFullYear()}`;
+    }
+
+    function toSafeKey(str) {
+      return String(str || 'Unassigned')
+        .trim()
+        .replace(/[.#$\[\]\/]/g, '_')
+        .replace(/\s+/g, '_');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-emerald-600 text-white';
+
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0 ${bgClass}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    function getGroupedDepots(depotsList) {
+      const groupsMap = new Map();
+      (depotsList || []).forEach(depot => {
+        const key = (depot.assignTo || 'Unassigned').trim();
+        if (!groupsMap.has(key)) {
+          groupsMap.set(key, []);
+        }
+        groupsMap.get(key).push(depot);
+      });
+      return Array.from(groupsMap.entries()).map(([assignTo, items]) => ({ assignTo, items }));
+    }
+
+    function setStatusBadge(mode) {
+      const badge = document.getElementById('live-status-badge');
+      if (!badge) return;
+      if (mode === 'live') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Live Synced`;
+      } else if (mode === 'connecting') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>Connecting...`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-300';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-500"></span>Local Mode`;
+      }
+    }
+
+    // =========================================================================
+    // 6. FIREBASE REALTIME LISTENERS
+    // =========================================================================
+    if (db && connectedRef && stateRef && pinHashRef) {
+      // Fallback to Local Mode badge if still disconnected after 4 seconds on startup
+      setTimeout(() => {
+        if (!isFirebaseConnected) {
+          setStatusBadge('local');
+        }
+      }, 4000);
+
+      onValue(connectedRef, (snap) => {
+        if (snap.val() === true) {
+          isFirebaseConnected = true;
+          hasEverConnected = true;
+          setStatusBadge('live');
+        } else {
+          isFirebaseConnected = false;
+          if (hasEverConnected) {
+            setStatusBadge('local');
+          }
+        }
+      });
+
+      // Live Board State Sync
+      onValue(stateRef, (snapshot) => {
+        const val = snapshot.val();
+        if (val === null) {
+          if (!hasSeededInitial) {
+            hasSeededInitial = true;
+            set(stateRef, boardState).catch(err => {
+              console.error('Firebase initial seed failed:', err);
+              setStatusBadge('local');
+            });
+          }
+          return;
+        }
+
+        boardState = normalizeBoardData(val);
+        saveStateToLocal(boardState);
+        renderAll();
+      }, (error) => {
+        console.error('Firebase state sync error:', error);
+        setStatusBadge('local');
+      });
+
+      // Live Admin PIN Hash Sync
+      onValue(pinHashRef, (snapshot) => {
+        const remoteHash = snapshot.val();
+        if (typeof remoteHash === 'string' && remoteHash.trim().length > 0) {
+          adminPinHash = remoteHash.trim();
+          savePinHashToLocal(adminPinHash);
+        } else if (remoteHash === null) {
+          // If Firebase has no PIN yet, reset local reference so first-time setup triggers consistently
+          adminPinHash = null;
+          savePinHashToLocal(null);
+        }
+      }, (error) => {
+        console.error('Firebase PIN hash sync error:', error);
+      });
+    } else {
+      setStatusBadge('local');
+    }
+
+    // =========================================================================
+    // 7. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      const monthEl = document.getElementById('select-month');
+      if (document.activeElement !== monthEl) {
+        monthEl.value = boardState.month;
+      }
+      const yearEl = document.getElementById('input-year');
+      if (document.activeElement !== yearEl) {
+        yearEl.value = boardState.year;
+      }
+
+      document.getElementById('print-meta-period').textContent = `${boardState.month}' ${boardState.year}`;
+      document.getElementById('print-meta-depots').textContent = String(boardState.depots.length);
+      document.getElementById('print-meta-date').textContent = getFormattedToday();
+
+      const pharmaInput = document.getElementById('input-pharma-done');
+      if (document.activeElement !== pharmaInput) {
+        pharmaInput.value = boardState.summary.Pharma.doneBy;
+      }
+      document.getElementById('print-pharma-done').textContent = boardState.summary.Pharma.doneBy;
+
+      const dnrInput = document.getElementById('input-dnr-done');
+      if (document.activeElement !== dnrInput) {
+        dnrInput.value = boardState.summary.DNR.doneBy;
+      }
+      document.getElementById('print-dnr-done').textContent = boardState.summary.DNR.doneBy;
+
+      renderAssignFilter();
+      renderMainTable();
+      renderSummarySignatures();
+      updateProgress();
+
+      if (!document.getElementById('modal-manage').classList.contains('hidden')) {
+        renderManageList();
+      }
+    }
+
+    function renderAssignFilter() {
+      const select = document.getElementById('filter-assign');
+      const groups = getGroupedDepots(boardState.depots);
+      const uniqueAssignees = groups.map(g => g.assignTo);
+
+      if (localFilterAssign !== 'ALL' && !uniqueAssignees.includes(localFilterAssign)) {
+        localFilterAssign = 'ALL';
+      }
+
+      select.innerHTML = `<option value="ALL">All Assignees (${boardState.depots.length} Depots)</option>`;
+      groups.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g.assignTo;
+        opt.textContent = `${g.assignTo} (${g.items.length})`;
+        select.appendChild(opt);
+      });
+      select.value = localFilterAssign;
+    }
+
+    function renderMainTable() {
+      const tbody = document.getElementById('depot-table-body');
+      tbody.innerHTML = '';
+
+      const query = (localSearchQuery || '').trim().toLowerCase();
+      const allGroups = getGroupedDepots(boardState.depots);
+
+      allGroups.forEach((group, groupIdx) => {
+        const shadeClass = groupIdx % 2 === 0 ? 'group-shade-even bg-white' : 'group-shade-odd bg-slate-50/50';
+        const safeKey = toSafeKey(group.assignTo);
+        const sigObj = boardState.groupSignatures[safeKey] || { name: '', date: '' };
+        const isSigned = Boolean(sigObj.name && sigObj.name.trim());
+
+        const visibleIndices = [];
+        group.items.forEach((depot, idx) => {
+          const matchesAssign = localFilterAssign === 'ALL' || group.assignTo === localFilterAssign;
+          const matchesSearch = !query ||
+            String(depot.code).toLowerCase().includes(query) ||
+            String(depot.name).toLowerCase().includes(query) ||
+            String(depot.assignTo).toLowerCase().includes(query);
+          if (matchesAssign && matchesSearch) {
+            visibleIndices.push(idx);
+          }
+        });
+
+        const totalInGroup = group.items.length;
+
+        group.items.forEach((depot, idx) => {
+          const isHiddenOnScreen = !visibleIndices.includes(idx);
+          const isLastInGroup = idx === totalInGroup - 1;
+          const depotChecks = boardState.checks[depot.code] || { AG: false, ONCO: false, OPHTHA: false };
+
+          const tr = document.createElement('tr');
+          tr.className = `depot-row ${shadeClass} ${isLastInGroup ? 'group-last-row border-b-2 border-slate-300' : ''} hover:bg-indigo-50/30 transition ${isHiddenOnScreen ? 'hidden' : ''}`;
+
+          let rowHtml = `
+            <td class="col-code py-2.5 px-3 text-center font-mono text-xs sm:text-sm font-bold text-slate-800">
+              ${escapeHtml(depot.code)}
+            </td>
+            <td class="col-name py-2.5 px-3 font-semibold text-slate-900">
+              ${escapeHtml(depot.name)}
+            </td>
+            <td class="col-assign py-2.5 px-3 font-medium text-slate-700">
+              ${escapeHtml(depot.assignTo)}
+            </td>
+
+            <!-- AG -->
+            <td class="col-check py-2.5 px-2 text-center">
+              <input
+                type="checkbox"
+                data-code="${escapeHtml(depot.code)}"
+                data-cat="AG"
+                class="depot-checkbox custom-checkbox no-print"
+                ${depotChecks.AG ? 'checked' : ''}
+                aria-label="AG for ${escapeHtml(depot.name)}"
+              />
+              <span class="print-only ${depotChecks.AG ? 'print-yes' : 'print-no'}">
+                ${depotChecks.AG ? 'Yes' : 'X'}
+              </span>
+            </td>
+
+            <!-- ONCO -->
+            <td class="col-check py-2.5 px-2 text-center">
+              <input
+                type="checkbox"
+                data-code="${escapeHtml(depot.code)}"
+                data-cat="ONCO"
+                class="depot-checkbox custom-checkbox no-print"
+                ${depotChecks.ONCO ? 'checked' : ''}
+                aria-label="ONCO for ${escapeHtml(depot.name)}"
+              />
+              <span class="print-only ${depotChecks.ONCO ? 'print-yes' : 'print-no'}">
+                ${depotChecks.ONCO ? 'Yes' : 'X'}
+              </span>
+            </td>
+
+            <!-- OPHTHA -->
+            <td class="col-check py-2.5 px-2 text-center">
+              <input
+                type="checkbox"
+                data-code="${escapeHtml(depot.code)}"
+                data-cat="OPHTHA"
+                class="depot-checkbox custom-checkbox no-print"
+                ${depotChecks.OPHTHA ? 'checked' : ''}
+                aria-label="OPHTHA for ${escapeHtml(depot.name)}"
+              />
+              <span class="print-only ${depotChecks.OPHTHA ? 'print-yes' : 'print-no'}">
+                ${depotChecks.OPHTHA ? 'Yes' : 'X'}
+              </span>
+            </td>
+          `;
+
+          // Merged Signature Cell strictly bottom-aligned on screen & print
+          if (idx === 0) {
+            rowHtml += `
+              <td rowspan="${totalInGroup}" valign="bottom" class="col-sig sig-cell-bottom align-bottom border-l border-slate-200 px-3 py-2.5 text-center">
+                <!-- Screen Interactive Signature UI -->
+                <div class="no-print flex flex-col justify-end items-center h-full">
+                  ${isSigned ? `
+                    <div class="group relative w-full max-w-[230px] pt-5 pb-1 px-2 rounded-xl border border-emerald-200 bg-emerald-50/50 text-center">
+                      <div class="border-t border-dashed border-slate-500 pt-1 text-xs font-bold text-slate-900 truncate">
+                        ${escapeHtml(sigObj.name)} <span class="font-normal text-slate-500">(${escapeHtml(sigObj.date)})</span>
+                      </div>
+                      <div class="absolute top-1 right-1 flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                        <button
+                          type="button"
+                          data-action="edit-group-sig"
+                          data-assignee="${escapeHtml(group.assignTo)}"
+                          title="Edit signature"
+                          class="p-1 rounded-md bg-white hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 border border-slate-200 cursor-pointer"
+                        >
+                          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          data-action="clear-group-sig"
+                          data-assignee="${escapeHtml(group.assignTo)}"
+                          title="Clear signature"
+                          class="p-1 rounded-md bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 cursor-pointer"
+                        >
+                          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  ` : `
+                    <button
+                      type="button"
+                      data-action="open-group-sig"
+                      data-assignee="${escapeHtml(group.assignTo)}"
+                      class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition cursor-pointer"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                      </svg>
+                      Sign (${escapeHtml(group.assignTo)})
+                    </button>
+                  `}
+                </div>
+
+                <!-- Print-Only Signature Line (Bottom-Aligned) -->
+                <div class="print-only print-sig-line-wrap">
+                  ${isSigned
+                    ? `<div class="print-sig-dashed"><strong>${escapeHtml(sigObj.name)}</strong> (${escapeHtml(sigObj.date)})</div>`
+                    : `<div class="print-sig-placeholder">Signature &amp; Date</div>`
+                  }
+                </div>
+              </td>
+            `;
+          }
+
+          tr.innerHTML = rowHtml;
+          tbody.appendChild(tr);
+        });
+      });
+    }
+
+    function renderSummarySignatures() {
+      ['Pharma', 'DNR'].forEach(divKey => {
+        const divData = boardState.summary[divKey] || { doneBy: '', sigName: '', sigDate: '' };
+        const isSigned = Boolean(divData.sigName && divData.sigName.trim());
+        const lowerKey = divKey.toLowerCase();
+
+        const screenEl = document.getElementById(`screen-sig-${lowerKey}`);
+        const printEl = document.getElementById(`print-sig-${lowerKey}`);
+
+        if (isSigned) {
+          screenEl.innerHTML = `
+            <div class="group relative w-full max-w-[230px] pt-4 pb-1 px-2 rounded-xl border border-emerald-200 bg-emerald-50/50 text-center">
+              <div class="border-t border-dashed border-slate-500 pt-1 text-xs font-bold text-slate-900 truncate">
+                ${escapeHtml(divData.sigName)} <span class="font-normal text-slate-500">(${escapeHtml(divData.sigDate)})</span>
+              </div>
+              <div class="absolute top-1 right-1 flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                <button type="button" data-action="edit-div-sig" data-div="${divKey}" title="Edit" class="p-1 rounded-md bg-white hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 border border-slate-200 cursor-pointer">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                </button>
+                <button type="button" data-action="clear-div-sig" data-div="${divKey}" title="Clear" class="p-1 rounded-md bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 cursor-pointer">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+              </div>
+            </div>
+          `;
+          printEl.innerHTML = `<div class="print-sig-dashed"><strong>${escapeHtml(divData.sigName)}</strong> (${escapeHtml(divData.sigDate)})</div>`;
+        } else {
+          screenEl.innerHTML = `
+            <button
+              type="button"
+              data-action="open-div-sig"
+              data-div="${divKey}"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+              Sign${divData.doneBy ? ` (${escapeHtml(divData.doneBy)})` : ''}
+            </button>
+          `;
+          printEl.innerHTML = `<div class="print-sig-placeholder">Signature &amp; Date</div>`;
+        }
+      });
+    }
+
+    function updateProgress() {
+      const totalDepots = boardState.depots.length;
+      const totalTasks = totalDepots * 3;
+      let doneTasks = 0;
+      let checkedDepots = 0;
+
+      boardState.depots.forEach(d => {
+        const c = boardState.checks[d.code] || {};
+        if (c.AG) doneTasks++;
+        if (c.ONCO) doneTasks++;
+        if (c.OPHTHA) doneTasks++;
+        if (c.AG && c.ONCO && c.OPHTHA) checkedDepots++;
+      });
+
+      const groups = getGroupedDepots(boardState.depots);
+      const totalGroups = groups.length;
+      const signedGroups = groups.filter(g => {
+        const s = boardState.groupSignatures[toSafeKey(g.assignTo)];
+        return s && s.name && s.name.trim();
+      }).length;
+
+      const totalPoints = totalTasks + totalGroups;
+      const donePoints = doneTasks + signedGroups;
+      const pct = totalPoints > 0 ? Math.round((donePoints / totalPoints) * 100) : 0;
+
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('badge-tasks').textContent = `Tasks Done: ${doneTasks} / ${totalTasks}`;
+      document.getElementById('badge-depots').textContent = `Depots Checked: ${checkedDepots} / ${totalDepots}`;
+      document.getElementById('badge-signed').textContent = `Signed Groups: ${signedGroups} / ${totalGroups}`;
+    }
+
+    // =========================================================================
+    // 8. STATE WRITE OPERATIONS (Optimistic Local + Firebase Realtime Sync)
+    // =========================================================================
+    function syncFieldToFirebase(subPath, value) {
+      saveStateToLocal(boardState);
+      renderAll();
+      if (db) {
+        return set(ref(db, `territoryChange/state/${subPath}`), value).catch(err => {
+          console.error(`Firebase sync error (${subPath}):`, err);
+        });
+      }
+      return Promise.resolve();
+    }
+
+    function syncUpdatesToFirebase(updatesObj) {
+      saveStateToLocal(boardState);
+      renderAll();
+      if (db && stateRef) {
+        return update(stateRef, updatesObj).catch(err => {
+          console.error('Firebase update error:', err);
+        });
+      }
+      return Promise.resolve();
+    }
+
+    function updateDepotCheck(depotCode, category, isChecked) {
+      if (!boardState.checks[depotCode]) {
+        boardState.checks[depotCode] = { AG: false, ONCO: false, OPHTHA: false };
+      }
+      boardState.checks[depotCode][category] = isChecked;
+      syncFieldToFirebase(`checks/${depotCode}/${category}`, isChecked);
+    }
+
+    function saveGroupSignature(assignTo, name, date) {
+      const safeKey = toSafeKey(assignTo);
+      if (name && name.trim()) {
+        const sigObj = { name: name.trim(), date: date.trim() || getFormattedToday() };
+        boardState.groupSignatures[safeKey] = sigObj;
+        syncFieldToFirebase(`groupSignatures/${safeKey}`, sigObj);
+        showToast(`Signed for ${assignTo}`);
+      } else {
+        delete boardState.groupSignatures[safeKey];
+        syncFieldToFirebase(`groupSignatures/${safeKey}`, null);
+        showToast(`Signature cleared for ${assignTo}`, 'info');
+      }
+    }
+
+    function saveDivisionSignature(divKey, name, date) {
+      const sigName = name ? name.trim() : '';
+      const sigDate = sigName ? (date.trim() || getFormattedToday()) : '';
+      boardState.summary[divKey].sigName = sigName;
+      boardState.summary[divKey].sigDate = sigDate;
+      saveStateToLocal(boardState);
+      renderAll();
+
+      if (db) {
+        update(ref(db, `territoryChange/state/summary/${divKey}`), { sigName, sigDate })
+          .catch(err => console.error('Firebase division sig error:', err));
+      }
+      showToast(sigName ? `Signed for ${divKey}` : `Signature cleared for ${divKey}`, sigName ? 'success' : 'info');
+    }
+
+    function openSigModal(type, key) {
+      editingSigTarget = { type, key };
+      let currentName = '';
+      let currentDate = getFormattedToday();
+
+      if (type === 'group') {
+        const s = boardState.groupSignatures[toSafeKey(key)];
+        currentName = (s && s.name) ? s.name : key;
+        currentDate = (s && s.date) ? s.date : getFormattedToday();
+      } else {
+        const divData = boardState.summary[key] || {};
+        currentName = divData.sigName || divData.doneBy || '';
+        currentDate = divData.sigDate || getFormattedToday();
+      }
+
+      document.getElementById('sig-name-input').value = currentName;
+      document.getElementById('sig-date-input').value = currentDate;
+
+      const modal = document.getElementById('modal-sig');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('sig-name-input').focus(), 50);
+    }
+
+    function closeSigModal() {
+      const modal = document.getElementById('modal-sig');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingSigTarget = null;
+    }
+
+    // =========================================================================
+    // 9. EXCEL (.xlsx) EXPORT WITH MERGED SIGNATURE CELLS
+    // =========================================================================
+    function exportToExcel() {
+      try {
+        if (typeof XLSX === 'undefined') {
+          showToast('Excel library failed to load. Please check internet connection.', 'error');
+          return;
+        }
+
+        const groups = getGroupedDepots(boardState.depots);
+        const rows = [];
+        const merges = [];
+
+        rows.push([`Customer Territory Change For ${boardState.month}' ${boardState.year}`]);
+        merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: 6 } });
+
+        rows.push([]);
+        rows.push(['Depot Code', 'Depot Name', 'Assign To', 'AG', 'ONCO', 'OPHTHA', 'Signature']);
+
+        let currentRow = 3;
+        groups.forEach(group => {
+          const startRow = currentRow;
+          const sigObj = boardState.groupSignatures[toSafeKey(group.assignTo)];
+          const sigText = (sigObj && sigObj.name) ? `${sigObj.name} (${sigObj.date})` : '';
+
+          group.items.forEach((depot, idx) => {
+            const c = boardState.checks[depot.code] || {};
+            rows.push([
+              depot.code,
+              depot.name,
+              depot.assignTo,
+              c.AG ? 'Yes' : 'X',
+              c.ONCO ? 'Yes' : 'X',
+              c.OPHTHA ? 'Yes' : 'X',
+              idx === 0 ? sigText : ''
+            ]);
+            currentRow++;
+          });
+
+          if (group.items.length > 1) {
+            merges.push({
+              s: { r: startRow, c: 6 },
+              e: { r: currentRow - 1, c: 6 }
+            });
+          }
+        });
+
+        rows.push([]);
+        currentRow++;
+
+        rows.push(['Depot', 'Division', 'Done by', '', '', '', 'Signature']);
+        merges.push({ s: { r: currentRow, c: 2 }, e: { r: currentRow, c: 5 } });
+        currentRow++;
+
+        const p = boardState.summary.Pharma;
+        const pharmaSigText = p.sigName ? `${p.sigName} (${p.sigDate})` : '';
+        rows.push(['All', 'Pharma', p.doneBy, '', '', '', pharmaSigText]);
+        merges.push({ s: { r: currentRow, c: 2 }, e: { r: currentRow, c: 5 } });
+        currentRow++;
+
+        const d = boardState.summary.DNR;
+        const dnrSigText = d.sigName ? `${d.sigName} (${d.sigDate})` : '';
+        rows.push(['All', 'DNR', d.doneBy, '', '', '', dnrSigText]);
+        merges.push({ s: { r: currentRow, c: 2 }, e: { r: currentRow, c: 5 } });
+
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        ws['!merges'] = merges;
+        ws['!cols'] = [
+          { wch: 13 },
+          { wch: 20 },
+          { wch: 16 },
+          { wch: 10 },
+          { wch: 10 },
+          { wch: 10 },
+          { wch: 28 }
+        ];
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Territory Change');
+
+        const fileName = `Customer_Territory_Change_${boardState.month}_${boardState.year}.xlsx`;
+        XLSX.writeFile(wb, fileName);
+        showToast(`Exported ${fileName}`);
+      } catch (err) {
+        console.error('Excel export error:', err);
+        showToast('Failed to export Excel file.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 10. CUSTOM ADMIN PIN SYSTEM (First-Time Setup, Verification & Change)
+    // =========================================================================
+    function executeProtectedAction(actionType) {
+      if (actionType === 'MANAGE') {
+        openManageModal();
+      } else if (actionType === 'RESET') {
+        openConfirmModal(
+          'Reset Month Data?',
+          'This will clear all AG, ONCO, OPHTHA ticks, all Signatures, and Pharma/DNR "Done by" fields across all devices. Your depot list, month, and year will remain intact.',
+          () => {
+            const clearedChecks = {};
+            boardState.depots.forEach(d => {
+              clearedChecks[d.code] = { AG: false, ONCO: false, OPHTHA: false };
+            });
+
+            boardState.checks = clearedChecks;
+            boardState.groupSignatures = {};
+            boardState.summary = {
+              Pharma: { doneBy: '', sigName: '', sigDate: '' },
+              DNR:    { doneBy: '', sigName: '', sigDate: '' }
+            };
+
+            syncUpdatesToFirebase({
+              checks: clearedChecks,
+              groupSignatures: {},
+              summary: boardState.summary
+            }).then(() => {
+              showToast('Month reset successfully!');
+            });
+          }
+        );
+      }
+    }
+
+    /**
+     * Checks whether a custom Admin PIN exists (fetching fresh from Firebase if connected).
+     * Opens Set Up Admin PIN modal on first use, or Admin Verification modal thereafter.
+     */
+    async function requestAdminAccess(actionType, title, desc) {
+      pendingPinAction = actionType;
+
+      // Double-check Firebase if connected and local hash is not set yet
+      if (!adminPinHash && db && pinHashRef && isFirebaseConnected) {
+        try {
+          const snap = await get(pinHashRef);
+          const val = snap.val();
+          if (typeof val === 'string' && val.trim().length > 0) {
+            adminPinHash = val.trim();
+            savePinHashToLocal(adminPinHash);
+          }
+        } catch (err) {
+          console.error('Error checking remote PIN hash:', err);
+        }
+      }
+
+      if (!adminPinHash) {
+        openPinSetupModal();
+      } else {
+        openPinVerifyModal(title, desc);
+      }
+    }
+
+    // --- Modal 1A: First-Time PIN Setup ---
+    function openPinSetupModal() {
+      document.getElementById('form-pin-setup').reset();
+      resetPasswordVisibility('setup-pin-new');
+      resetPasswordVisibility('setup-pin-confirm');
+      const errEl = document.getElementById('setup-pin-error');
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
+
+      const modal = document.getElementById('modal-pin-setup');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('setup-pin-new').focus(), 50);
+    }
+
+    function closePinSetupModal() {
+      const modal = document.getElementById('modal-pin-setup');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function handlePinSetupSubmit(e) {
+      e.preventDefault();
+      const newPin = document.getElementById('setup-pin-new').value;
+      const confirmPin = document.getElementById('setup-pin-confirm').value;
+      const errEl = document.getElementById('setup-pin-error');
+
+      if (newPin.length < 4) {
+        errEl.textContent = 'Admin PIN must be at least 4 characters or digits.';
+        errEl.classList.remove('hidden');
+        document.getElementById('setup-pin-new').focus();
+        return;
+      }
+
+      if (newPin !== confirmPin) {
+        errEl.textContent = 'PINs do not match. Please re-enter carefully.';
+        errEl.classList.remove('hidden');
+        document.getElementById('setup-pin-confirm').focus();
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      const hashed = await hashPin(newPin);
+      adminPinHash = hashed;
+      savePinHashToLocal(hashed);
+
+      if (db && pinHashRef) {
+        try {
+          await set(pinHashRef, hashed);
+        } catch (err) {
+          console.error('Failed to sync PIN hash to Firebase:', err);
+        }
+      }
+
+      const action = pendingPinAction;
+      pendingPinAction = null;
+      closePinSetupModal();
+      showToast('Admin PIN set up successfully!');
+      executeProtectedAction(action);
+    }
+
+    // --- Modal 1B: Subsequent PIN Verification ---
+    function openPinVerifyModal(title, desc) {
+      document.getElementById('pin-modal-title').textContent = title || 'Admin Verification';
+      document.getElementById('pin-modal-desc').textContent = desc || 'Enter your Admin PIN to continue.';
+      document.getElementById('input-admin-pin').value = '';
+      resetPasswordVisibility('input-admin-pin');
+      document.getElementById('pin-error-msg').classList.add('hidden');
+
+      const modal = document.getElementById('modal-pin');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('input-admin-pin').focus(), 50);
+    }
+
+    function closePinVerifyModal() {
+      const modal = document.getElementById('modal-pin');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function verifyAdminPin() {
+      const entered = document.getElementById('input-admin-pin').value;
+      const errEl = document.getElementById('pin-error-msg');
+
+      if (!entered) {
+        errEl.textContent = 'Incorrect PIN. Please try again.';
+        errEl.classList.remove('hidden');
+        document.getElementById('input-admin-pin').focus();
+        return;
+      }
+
+      const enteredHash = await hashPin(entered);
+      if (enteredHash !== adminPinHash) {
+        errEl.textContent = 'Incorrect PIN. Please try again.';
+        errEl.classList.remove('hidden');
+        document.getElementById('input-admin-pin').focus();
+        return;
+      }
+
+      const action = pendingPinAction;
+      pendingPinAction = null;
+      closePinVerifyModal();
+      executeProtectedAction(action);
+    }
+
+    // --- Change Admin PIN inside Manage Depots -> Admin PIN Security Tab ---
+    async function handleChangePinSubmit(e) {
+      e.preventDefault();
+      const currentPin = document.getElementById('change-pin-current').value;
+      const newPin = document.getElementById('change-pin-new').value;
+      const confirmPin = document.getElementById('change-pin-confirm').value;
+      const errEl = document.getElementById('change-pin-error');
+      const okEl = document.getElementById('change-pin-success');
+
+      errEl.classList.add('hidden');
+      okEl.classList.add('hidden');
+
+      const currentHash = await hashPin(currentPin);
+      if (currentHash !== adminPinHash) {
+        errEl.textContent = 'Current PIN is incorrect.';
+        errEl.classList.remove('hidden');
+        document.getElementById('change-pin-current').focus();
+        return;
+      }
+
+      if (newPin.length < 4) {
+        errEl.textContent = 'New PIN must be at least 4 characters or digits.';
+        errEl.classList.remove('hidden');
+        document.getElementById('change-pin-new').focus();
+        return;
+      }
+
+      if (newPin !== confirmPin) {
+        errEl.textContent = 'New PIN and Confirm New PIN do not match.';
+        errEl.classList.remove('hidden');
+        document.getElementById('change-pin-confirm').focus();
+        return;
+      }
+
+      const newHash = await hashPin(newPin);
+      adminPinHash = newHash;
+      savePinHashToLocal(newHash);
+
+      if (db && pinHashRef) {
+        try {
+          await set(pinHashRef, newHash);
+        } catch (err) {
+          console.error('Failed to update PIN hash in Firebase:', err);
+        }
+      }
+
+      document.getElementById('form-change-pin').reset();
+      resetPasswordVisibility('change-pin-current');
+      resetPasswordVisibility('change-pin-new');
+      resetPasswordVisibility('change-pin-confirm');
+
+      okEl.textContent = 'Admin PIN updated and synced securely.';
+      okEl.classList.remove('hidden');
+      showToast('Admin PIN updated successfully!');
+    }
+
+    function resetPasswordVisibility(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.type = 'password';
+      const btn = document.querySelector(`button[data-toggle-password="${inputId}"]`);
+      if (btn) {
+        btn.querySelector('.eye-open').classList.remove('hidden');
+        btn.querySelector('.eye-closed').classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 11. MANAGE DEPOTS MODAL & TABS
+    // =========================================================================
+    function switchManageTab(tabName) {
+      const depotsBtn = document.getElementById('tab-btn-depots');
+      const secBtn = document.getElementById('tab-btn-security');
+      const depotsPanel = document.getElementById('tab-panel-depots');
+      const secPanel = document.getElementById('tab-panel-security');
+      const restoreBtn = document.getElementById('btn-restore-defaults');
+
+      if (tabName === 'security') {
+        depotsBtn.className = 'px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer';
+        secBtn.className = 'inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition cursor-pointer';
+        depotsPanel.classList.add('hidden');
+        secPanel.classList.remove('hidden');
+        restoreBtn.classList.add('invisible');
+
+        document.getElementById('change-pin-error').classList.add('hidden');
+        document.getElementById('change-pin-success').classList.add('hidden');
+        setTimeout(() => document.getElementById('change-pin-current').focus(), 50);
+      } else {
+        depotsBtn.className = 'px-4 py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition cursor-pointer';
+        secBtn.className = 'inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer';
+        depotsPanel.classList.remove('hidden');
+        secPanel.classList.add('hidden');
+        restoreBtn.classList.remove('invisible');
+      }
+    }
+
+    function openManageModal() {
+      switchManageTab('depots');
+      renderManageList();
+      document.getElementById('form-change-pin').reset();
+      const modal = document.getElementById('modal-manage');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeManageModal() {
+      const modal = document.getElementById('modal-manage');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderManageList() {
+      const tbody = document.getElementById('manage-depot-list');
+      tbody.innerHTML = '';
+
+      boardState.depots.forEach((depot, index) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="py-2 pr-2">
+            <input
+              type="text"
+              data-index="${index}"
+              data-field="code"
+              value="${escapeHtml(depot.code)}"
+              class="manage-depot-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-mono font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </td>
+          <td class="py-2 px-2">
+            <input
+              type="text"
+              data-index="${index}"
+              data-field="name"
+              value="${escapeHtml(depot.name)}"
+              class="manage-depot-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </td>
+          <td class="py-2 px-2">
+            <input
+              type="text"
+              data-index="${index}"
+              data-field="assignTo"
+              value="${escapeHtml(depot.assignTo)}"
+              class="manage-depot-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </td>
+          <td class="py-2 pl-2 text-right">
+            <button
+              type="button"
+              data-action="delete-depot"
+              data-index="${index}"
+              class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition cursor-pointer"
+            >
+              Delete
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // 12. CONFIRMATION MODAL
+    // =========================================================================
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmCallback = null;
+    }
+
+    // =========================================================================
+    // 13. EVENT LISTENERS & DELEGATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+
+      // Password Visibility Toggle Delegation
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.toggle-pw-btn');
+        if (!btn) return;
+        const targetId = btn.getAttribute('data-toggle-password');
+        const input = document.getElementById(targetId);
+        if (!input) return;
+
+        const isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        btn.querySelector('.eye-open').classList.toggle('hidden', isPassword);
+        btn.querySelector('.eye-closed').classList.toggle('hidden', !isPassword);
+      });
+
+      // Month & Year sync
+      document.getElementById('select-month').addEventListener('change', (e) => {
+        boardState.month = e.target.value;
+        syncFieldToFirebase('month', boardState.month);
+      });
+
+      document.getElementById('input-year').addEventListener('change', (e) => {
+        boardState.year = e.target.value.trim() || '2026';
+        syncFieldToFirebase('year', boardState.year);
+      });
+
+      // Local Filter & Search
+      document.getElementById('filter-assign').addEventListener('change', (e) => {
+        localFilterAssign = e.target.value;
+        renderMainTable();
+      });
+
+      document.getElementById('input-search').addEventListener('input', (e) => {
+        localSearchQuery = e.target.value;
+        renderMainTable();
+      });
+
+      // Divisional Summary "Done by" inputs
+      document.getElementById('input-pharma-done').addEventListener('change', (e) => {
+        boardState.summary.Pharma.doneBy = e.target.value.trim();
+        syncFieldToFirebase('summary/Pharma/doneBy', boardState.summary.Pharma.doneBy);
+      });
+
+      document.getElementById('input-dnr-done').addEventListener('change', (e) => {
+        boardState.summary.DNR.doneBy = e.target.value.trim();
+        syncFieldToFirebase('summary/DNR/doneBy', boardState.summary.DNR.doneBy);
+      });
+
+      // Main Table Event Delegation
+      document.getElementById('depot-table-body').addEventListener('change', (e) => {
+        const target = e.target;
+        if (target.classList.contains('depot-checkbox')) {
+          updateDepotCheck(target.getAttribute('data-code'), target.getAttribute('data-cat'), target.checked);
+        }
+      });
+
+      document.getElementById('depot-table-body').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const assignee = btn.getAttribute('data-assignee');
+
+        if (action === 'open-group-sig' || action === 'edit-group-sig') {
+          openSigModal('group', assignee);
+        } else if (action === 'clear-group-sig') {
+          saveGroupSignature(assignee, '', '');
+        }
+      });
+
+      // Summary Section Event Delegation
+      document.querySelector('.print-summary-section').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const divKey = btn.getAttribute('data-div');
+
+        if (action === 'open-div-sig' || action === 'edit-div-sig') {
+          openSigModal(divKey, divKey);
+        } else if (action === 'clear-div-sig') {
+          saveDivisionSignature(divKey, '', '');
+        }
+      });
+
+      // Signature Modal Actions
+      document.getElementById('btn-close-sig').addEventListener('click', closeSigModal);
+      document.getElementById('btn-cancel-sig').addEventListener('click', closeSigModal);
+      document.getElementById('btn-save-sig').addEventListener('click', () => {
+        if (!editingSigTarget) return;
+        const name = document.getElementById('sig-name-input').value.trim();
+        const date = document.getElementById('sig-date-input').value.trim() || getFormattedToday();
+
+        if (editingSigTarget.type === 'group') {
+          saveGroupSignature(editingSigTarget.key, name, date);
+        } else {
+          saveDivisionSignature(editingSigTarget.key, name, date);
+        }
+        closeSigModal();
+      });
+
+      // Top Header Buttons
+      document.getElementById('btn-export-excel').addEventListener('click', exportToExcel);
+
+      document.getElementById('btn-print').addEventListener('click', () => {
+        document.getElementById('print-meta-date').textContent = getFormattedToday();
+        window.print();
+      });
+
+      document.getElementById('btn-manage').addEventListener('click', () => {
+        requestAdminAccess('MANAGE', 'Admin Verification', 'Enter your Admin PIN to open Manage Depots & Security Settings.');
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        requestAdminAccess('RESET', 'Admin Verification', 'Enter your Admin PIN to reset all ticks and signatures for a new month.');
+      });
+
+      // First-Time PIN Setup Modal Actions
+      document.getElementById('btn-close-pin-setup').addEventListener('click', () => {
+        pendingPinAction = null;
+        closePinSetupModal();
+      });
+      document.getElementById('btn-cancel-pin-setup').addEventListener('click', () => {
+        pendingPinAction = null;
+        closePinSetupModal();
+      });
+      document.getElementById('form-pin-setup').addEventListener('submit', handlePinSetupSubmit);
+
+      // Admin PIN Verification Modal Actions
+      document.getElementById('btn-close-pin').addEventListener('click', () => {
+        pendingPinAction = null;
+        closePinVerifyModal();
+      });
+      document.getElementById('btn-cancel-pin').addEventListener('click', () => {
+        pendingPinAction = null;
+        closePinVerifyModal();
+      });
+      document.getElementById('btn-verify-pin').addEventListener('click', verifyAdminPin);
+      document.getElementById('input-admin-pin').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifyAdminPin();
+      });
+
+      // Manage Depots Modal Tabs & Actions
+      document.getElementById('tab-btn-depots').addEventListener('click', () => switchManageTab('depots'));
+      document.getElementById('tab-btn-security').addEventListener('click', () => switchManageTab('security'));
+      document.getElementById('form-change-pin').addEventListener('submit', handleChangePinSubmit);
+
+      document.getElementById('btn-close-manage').addEventListener('click', closeManageModal);
+      document.getElementById('btn-done-manage').addEventListener('click', closeManageModal);
+
+      document.getElementById('form-add-depot').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('new-depot-code').value.trim();
+        const name = document.getElementById('new-depot-name').value.trim();
+        const assignTo = document.getElementById('new-depot-assign').value.trim();
+        if (!code || !name || !assignTo) return;
+
+        boardState.depots = [...boardState.depots, { code, name, assignTo }];
+        boardState.checks[code] = { AG: false, ONCO: false, OPHTHA: false };
+
+        syncUpdatesToFirebase({
+          depots: boardState.depots,
+          [`checks/${code}`]: { AG: false, ONCO: false, OPHTHA: false }
+        }).then(() => {
+          e.target.reset();
+          showToast(`Added depot ${name} (${code})`);
+        });
+      });
+
+      document.getElementById('manage-depot-list').addEventListener('change', (e) => {
+        const input = e.target;
+        if (!input.classList.contains('manage-depot-input')) return;
+        const idx = Number(input.getAttribute('data-index'));
+        const field = input.getAttribute('data-field');
+        const val = input.value.trim();
+        if (!val || !boardState.depots[idx]) return;
+
+        const oldCode = boardState.depots[idx].code;
+        boardState.depots = boardState.depots.map((d, i) =>
+          i === idx ? { ...d, [field]: val } : d
+        );
+
+        const updates = { depots: boardState.depots };
+        if (field === 'code' && oldCode !== val) {
+          boardState.checks[val] = boardState.checks[oldCode] || { AG: false, ONCO: false, OPHTHA: false };
+          delete boardState.checks[oldCode];
+          updates[`checks/${val}`] = boardState.checks[val];
+          updates[`checks/${oldCode}`] = null;
+        }
+
+        syncUpdatesToFirebase(updates).then(() => {
+          showToast('Depot updated across all devices');
+        });
+      });
+
+      document.getElementById('manage-depot-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action="delete-depot"]');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-index'));
+        const depot = boardState.depots[idx];
+        if (!depot) return;
+
+        openConfirmModal(
+          'Delete Depot?',
+          `Are you sure you want to remove "${depot.name} (${depot.code})" from the live sheet?`,
+          () => {
+            boardState.depots = boardState.depots.filter((_, i) => i !== idx);
+            delete boardState.checks[depot.code];
+            syncUpdatesToFirebase({
+              depots: boardState.depots,
+              [`checks/${depot.code}`]: null
+            }).then(() => {
+              showToast(`Removed ${depot.name}`, 'info');
+            });
+          }
+        );
+      });
+
+      document.getElementById('btn-restore-defaults').addEventListener('click', () => {
+        openConfirmModal(
+          'Restore Default 27 Depots?',
+          'This will replace the current depot list with the original 27 depots across all devices.',
+          () => {
+            const defaultChecks = {};
+            DEFAULT_DEPOTS.forEach(d => {
+              defaultChecks[d.code] = boardState.checks[d.code] || { AG: false, ONCO: false, OPHTHA: false };
+            });
+
+            boardState.depots = JSON.parse(JSON.stringify(DEFAULT_DEPOTS));
+            boardState.checks = defaultChecks;
+
+            syncUpdatesToFirebase({
+              depots: boardState.depots,
+              checks: defaultChecks
+            }).then(() => {
+              showToast('Restored default 27 depots');
+            });
+          }
+        );
+      });
+
+      // Confirm Modal Actions
+      document.getElementById('btn-cancel-confirm').addEventListener('click', closeConfirmModal);
+      document.getElementById('btn-confirm-yes').addEventListener('click', () => {
+        const cb = pendingConfirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+    });
+  </script>
+</body>
+</html>
