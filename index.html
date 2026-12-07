@@ -358,11 +358,18 @@
         </div>
         <h1 class="text-xl font-bold text-white tracking-tight">Customer Territory Change</h1>
         <p class="text-xs text-slate-300 mt-1">Monthly Depot Verification &amp; Authorization Sheet</p>
-        <div class="mt-3 flex justify-center">
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
           <span id="login-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
             Connecting...
           </span>
+          <button
+            type="button"
+            id="btn-login-config-sheet"
+            class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition cursor-pointer"
+          >
+            Connect Google Sheet
+          </button>
         </div>
       </div>
 
@@ -574,11 +581,22 @@
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight truncate">Customer Territory Change</h1>
-              <!-- Live Connection Status Indicator -->
+              <!-- Live Connection Status Indicator + Manual Sync -->
               <span id="live-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                 Connecting...
               </span>
+              <button
+                id="btn-sync-now"
+                type="button"
+                title="Sync now from Google Sheet"
+                class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 transition cursor-pointer"
+                aria-label="Sync now"
+              >
+                <svg id="sync-now-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
               <!-- Logged-in User Role Badge -->
               <span id="user-role-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
                 Admin
@@ -869,7 +887,7 @@
 
     <!-- Screen Footer Note -->
     <footer class="no-print mt-6 text-center text-xs text-slate-400">
-      Connected to Firebase Realtime Database &bull; Changes sync automatically across all devices with offline local fallback.
+      Connected to Google Sheets &bull; Changes sync automatically across devices with offline local fallback.
     </footer>
   </div>
 
@@ -920,7 +938,7 @@
         <div class="flex items-center justify-between mb-3">
           <div>
             <h3 class="text-lg font-bold text-slate-900">Manage Depots &amp; Access</h3>
-            <p class="text-xs text-slate-500">Manage depots, employee login PINs, and Admin PIN security.</p>
+            <p class="text-xs text-slate-500">Manage depots, employee login PINs, Admin security, and Google Sheet sync.</p>
           </div>
           <button type="button" id="btn-close-manage" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -929,7 +947,7 @@
           </button>
         </div>
 
-        <!-- 3-Tab Navigation -->
+        <!-- 4-Tab Navigation -->
         <div class="flex items-center gap-1 -mb-px overflow-x-auto">
           <button
             type="button"
@@ -957,6 +975,16 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
             Admin PIN Security
+          </button>
+          <button
+            type="button"
+            id="tab-btn-sync"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Google Sheet
           </button>
         </div>
       </div>
@@ -1014,7 +1042,7 @@
       <div id="tab-panel-security" class="hidden flex-1 overflow-y-auto p-5 sm:p-6">
         <div class="max-w-md mx-auto bg-slate-50 border border-slate-200 rounded-2xl p-5">
           <h4 class="text-base font-bold text-slate-900 mb-1">Change Admin PIN</h4>
-          <p class="text-xs text-slate-500 mb-4">Your PIN is securely hashed with SHA-256 before saving to Firebase. Plaintext PINs are never stored.</p>
+          <p class="text-xs text-slate-500 mb-4">Your PIN is securely hashed with SHA-256 before saving to Google Sheets. Plaintext PINs are never stored.</p>
 
           <form id="form-change-pin" class="space-y-3.5" autocomplete="off">
             <div>
@@ -1113,6 +1141,61 @@
         </div>
       </div>
 
+      <!-- TAB 4 PANEL: GOOGLE SHEET SYNC -->
+      <div id="tab-panel-sync" class="hidden flex-1 overflow-y-auto p-5 sm:p-6">
+        <div class="max-w-xl mx-auto space-y-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h4 class="text-base font-bold text-slate-900">Google Sheets Database Sync</h4>
+                <p class="text-xs text-slate-500 mt-0.5">Connect your deployed Google Apps Script Web App URL.</p>
+              </div>
+              <span id="sheet-panel-status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                Not Configured
+              </span>
+            </div>
+
+            <form id="form-sheet-url" class="space-y-3" autocomplete="off">
+              <div>
+                <label for="input-sheet-url" class="block text-xs font-semibold text-slate-600 mb-1">Apps Script Web App URL</label>
+                <input
+                  id="input-sheet-url"
+                  type="url"
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <p id="sheet-url-source-note" class="text-[11px] text-slate-500 mt-1.5">
+                  Tip: For automatic team-wide connection, paste this URL into <code>DEFAULT_SHEETS_API_URL</code> inside <code>index.html</code>.
+                </p>
+              </div>
+
+              <p id="sheet-url-feedback" class="text-xs font-medium rounded-lg px-3 py-2 hidden"></p>
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="submit"
+                  class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+                >
+                  Save &amp; Test Connection
+                </button>
+                <button
+                  type="button"
+                  id="btn-panel-sync-now"
+                  class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+                >
+                  Sync Now
+                </button>
+              </div>
+            </form>
+
+            <div class="mt-4 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span>Last synced: <strong id="sheet-last-synced" class="text-slate-700">Never</strong></span>
+              <span>Auto-sync interval: <strong class="text-slate-700">10s</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Modal Footer -->
       <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
         <button
@@ -1152,53 +1235,93 @@
   </div>
 
   <!-- =======================================================================
-       FIREBASE REALTIME DATABASE MODULE & APPLICATION LOGIC (SDK v13.4.0)
+       MODAL 4: QUICK GOOGLE SHEET URL CONNECT (Accessible from Login Screen)
        ======================================================================= -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import {
-      getDatabase,
-      ref,
-      onValue,
-      set,
-      update
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+  <div id="modal-sheet-url" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-lg font-bold text-slate-900">Connect Google Sheet</h3>
+        <button type="button" id="btn-close-sheet-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">
+        Paste your deployed Google Apps Script Web App URL (<code>.../exec</code>). To share with your team automatically, also paste it into <code>DEFAULT_SHEETS_API_URL</code> in <code>index.html</code>.
+      </p>
+      <form id="form-quick-sheet-url" class="space-y-3" autocomplete="off">
+        <div>
+          <label for="quick-sheet-url-input" class="block text-xs font-semibold text-slate-600 mb-1">Web App URL</label>
+          <input
+            id="quick-sheet-url-input"
+            type="url"
+            required
+            placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <p id="quick-sheet-url-error" class="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 hidden"></p>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" id="btn-cancel-sheet-modal" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" id="btn-save-quick-sheet" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
+            Connect
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
+  <!-- =======================================================================
+       GOOGLE SHEETS (APPS SCRIPT) SYNC ENGINE & APPLICATION LOGIC
+       ======================================================================= -->
+  <script>
     // =========================================================================
-    // 1. FIREBASE CONFIGURATION & INITIALIZATION
+    // 1. GOOGLE SHEETS (APPS SCRIPT WEB APP) CONFIGURATION
     // =========================================================================
-    const firebaseConfig = {
-      apiKey: "AIzaSyCUbSZfG5jueBlAzF9VzBzxhwxUqVXTudU",
-      authDomain: "territory-change.firebaseapp.com",
-      databaseURL: "https://territory-change-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "territory-change",
-      storageBucket: "territory-change.firebasestorage.app",
-      messagingSenderId: "818803984371",
-      appId: "1:818803984371:web:cf370abd15c2e88c757486"
-    };
+    // Paste your deployed Google Apps Script Web App URL below so every user
+    // connects automatically without manual setup (e.g. 'https://script.google.com/macros/s/.../exec'):
+    const DEFAULT_SHEETS_API_URL = 'https://script.google.com/macros/s/AKfycbwwB4ROKrqPrX8fsteAl7gyMaC0Lnqm1gwuJU8UAWyroZJVe0j9TUkKZ6vckfs1MVnmCw/exec';
 
+    const POLL_INTERVAL_MS = 10000; // Auto-sync every 10s while tab is active
     const LS_STATE_KEY = 'ctc_board_state_v2';
     const LS_PIN_HASH_KEY = 'ctc_admin_pin_hash_v2';
     const LS_USER_PINS_KEY = 'ctc_user_pins_v2';
+    const LS_API_URL_KEY = 'ctc_sheets_api_url_v1';
     const SS_AUTH_KEY = 'ctc_auth_session_v2';
 
-    let app = null;
-    let db = null;
-    let stateRef = null;
-    let pinHashRef = null;
-    let userPinsRef = null;
-    let connectedRef = null;
-    let isFirebaseConnected = false;
+    let isSheetConnected = false;
+    let lastSyncedAt = null;
+    let pollTimerId = null;
+    let isFetchingSheet = false;
+    let syncEpoch = 0;
 
-    try {
-      app = initializeApp(firebaseConfig);
-      db = getDatabase(app);
-      stateRef = ref(db, 'territoryChange/state');
-      pinHashRef = ref(db, 'territoryChange/settings/adminPinHash');
-      userPinsRef = ref(db, 'territoryChange/settings/userPins');
-      connectedRef = ref(db, '.info/connected');
-    } catch (initErr) {
-      console.error('Firebase initialization failed; running in Local Mode:', initErr);
+    // Sequential write queue with check-batch coalescing
+    const writeQueue = [];
+    let isProcessingQueue = false;
+    let pendingWritesCount = 0;
+
+    function loadApiUrlFromLocal() {
+      try {
+        const u = localStorage.getItem(LS_API_URL_KEY);
+        return u && u.trim() ? u.trim() : '';
+      } catch (e) { return ''; }
+    }
+
+    function saveApiUrlToLocal(url) {
+      try {
+        if (url && url.trim()) localStorage.setItem(LS_API_URL_KEY, url.trim());
+        else localStorage.removeItem(LS_API_URL_KEY);
+      } catch (e) {}
+    }
+
+    function getActiveApiUrl() {
+      if (DEFAULT_SHEETS_API_URL && DEFAULT_SHEETS_API_URL.trim()) {
+        return DEFAULT_SHEETS_API_URL.trim();
+      }
+      return loadApiUrlFromLocal();
     }
 
     // =========================================================================
@@ -1455,8 +1578,6 @@
 
     let localFilterAssign = 'ALL';
     let localSearchQuery = '';
-    let hasSeededInitial = false;
-    let hasEverConnected = false;
 
     let editingSigTarget = null;
     let pendingConfirmCallback = null;
@@ -1520,100 +1641,258 @@
     function setStatusBadge(mode) {
       const mainBadge = document.getElementById('live-status-badge');
       const loginBadge = document.getElementById('login-status-badge');
+      const loginConfigBtn = document.getElementById('btn-login-config-sheet');
+      const panelStatus = document.getElementById('sheet-panel-status');
+      const syncIcon = document.getElementById('sync-now-icon');
+
+      const hasUrl = Boolean(getActiveApiUrl());
+      if (loginConfigBtn) {
+        loginConfigBtn.classList.toggle('hidden', hasUrl && mode === 'live');
+        loginConfigBtn.textContent = hasUrl ? 'Sheet URL' : 'Connect Google Sheet';
+      }
+
+      if (syncIcon) {
+        syncIcon.classList.toggle('animate-spin', mode === 'syncing' || mode === 'connecting');
+      }
 
       if (mode === 'live') {
         if (mainBadge) {
-          mainBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          mainBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap';
           mainBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Live Synced`;
         }
         if (loginBadge) {
           loginBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
-          loginBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live Synced`;
+          loginBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Sheet Synced`;
+        }
+        if (panelStatus) {
+          panelStatus.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          panelStatus.textContent = 'Connected & Synced';
+        }
+      } else if (mode === 'syncing') {
+        if (mainBadge) {
+          mainBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap';
+          mainBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>Syncing...`;
+        }
+        if (loginBadge) {
+          loginBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30';
+          loginBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>Syncing...`;
         }
       } else if (mode === 'connecting') {
         if (mainBadge) {
-          mainBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+          mainBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap';
           mainBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>Connecting...`;
         }
         if (loginBadge) {
           loginBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30';
           loginBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>Connecting...`;
         }
+        if (panelStatus) {
+          panelStatus.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+          panelStatus.textContent = 'Connecting...';
+        }
       } else {
+        const label = hasUrl ? 'Local Mode' : 'Sheet Not Linked';
         if (mainBadge) {
-          mainBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
-          mainBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span>Local Mode`;
+          mainBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap';
+          mainBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span>${label}`;
         }
         if (loginBadge) {
           loginBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30';
-          loginBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Local Mode`;
+          loginBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${label}`;
+        }
+        if (panelStatus) {
+          panelStatus.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+          panelStatus.textContent = hasUrl ? 'Offline / Local Mode' : 'Not Configured';
         }
       }
     }
 
-    // =========================================================================
-    // 6. FIREBASE REALTIME LISTENERS
-    // =========================================================================
-    if (db && connectedRef && stateRef && pinHashRef && userPinsRef) {
-      setTimeout(() => {
-        if (!isFirebaseConnected) setStatusBadge('local');
-      }, 4000);
-
-      onValue(connectedRef, (snap) => {
-        if (snap.val() === true) {
-          isFirebaseConnected = true;
-          hasEverConnected = true;
-          setStatusBadge('live');
-        } else {
-          isFirebaseConnected = false;
-          if (hasEverConnected) setStatusBadge('local');
-        }
-      });
-
-      onValue(stateRef, (snapshot) => {
-        const val = snapshot.val();
-        if (val === null) {
-          if (!hasSeededInitial) {
-            hasSeededInitial = true;
-            set(stateRef, boardState).catch(err => {
-              console.error('Firebase initial seed failed:', err);
-              setStatusBadge('local');
-            });
-          }
-          return;
-        }
-        boardState = normalizeBoardData(val);
-        saveStateToLocal(boardState);
-        renderLoginOptions();
-        if (currentAuth) renderAll();
-      }, (error) => {
-        console.error('Firebase state sync error:', error);
-        setStatusBadge('local');
-      });
-
-      onValue(pinHashRef, (snapshot) => {
-        const remoteHash = snapshot.val();
-        if (typeof remoteHash === 'string' && remoteHash.trim().length > 0) {
-          adminPinHash = remoteHash.trim();
-          savePinHashToLocal(adminPinHash);
-        } else if (remoteHash === null) {
-          adminPinHash = null;
-          savePinHashToLocal(null);
-        }
-        updateAdminLoginFormsVisibility();
-      });
-
-      onValue(userPinsRef, (snapshot) => {
-        const val = snapshot.val();
-        userPinsMap = (val && typeof val === 'object') ? val : {};
-        saveUserPinsToLocal(userPinsMap);
-        if (currentAuth && currentAuth.role === 'admin' && !document.getElementById('modal-manage').classList.contains('hidden')) {
-          renderUserAccessList();
-        }
-      });
-    } else {
-      setStatusBadge('local');
+    function updateLastSyncedDisplay() {
+      const el = document.getElementById('sheet-last-synced');
+      if (!el) return;
+      if (!lastSyncedAt) {
+        el.textContent = 'Never';
+        return;
+      }
+      el.textContent = lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
+
+    // =========================================================================
+    // 6. GOOGLE SHEETS SYNC ENGINE (Read, Coalesced Write Queue & Auto-Polling)
+    // =========================================================================
+    function applyRemotePayload(payload) {
+      if (!payload || typeof payload !== 'object') return;
+
+      if (payload.state) {
+        boardState = normalizeBoardData(payload.state);
+        saveStateToLocal(boardState);
+      }
+
+      if (typeof payload.adminPinHash === 'string' && payload.adminPinHash.trim().length > 0) {
+        adminPinHash = payload.adminPinHash.trim();
+        savePinHashToLocal(adminPinHash);
+      } else if (payload.adminPinHash === null) {
+        adminPinHash = null;
+        savePinHashToLocal(null);
+      }
+
+      if (payload.userPins && typeof payload.userPins === 'object') {
+        userPinsMap = payload.userPins;
+        saveUserPinsToLocal(userPinsMap);
+      }
+
+      lastSyncedAt = new Date();
+      updateLastSyncedDisplay();
+      renderLoginOptions();
+      updateAdminLoginFormsVisibility();
+
+      if (currentAuth) {
+        renderAll();
+      }
+    }
+
+    async function fetchFromSheets({ silent = false, force = false } = {}) {
+      const apiUrl = getActiveApiUrl();
+      if (!apiUrl) {
+        isSheetConnected = false;
+        setStatusBadge('local');
+        return false;
+      }
+
+      if (isFetchingSheet && !force) return false;
+      if (pendingWritesCount > 0 && !force) return false;
+
+      const startEpoch = syncEpoch;
+      isFetchingSheet = true;
+      if (!silent) setStatusBadge(isSheetConnected ? 'syncing' : 'connecting');
+
+      try {
+        const sep = apiUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${apiUrl}${sep}action=getAll&_t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store',
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json || !json.ok) throw new Error((json && json.error) || 'Invalid response from Google Sheet');
+
+        // Discard stale poll if a local write started while this GET was in flight
+        if (pendingWritesCount === 0 && startEpoch === syncEpoch) {
+          applyRemotePayload(json.data);
+        }
+
+        isSheetConnected = true;
+        setStatusBadge(pendingWritesCount > 0 ? 'syncing' : 'live');
+        return true;
+      } catch (err) {
+        console.error('Google Sheets fetch error:', err);
+        isSheetConnected = false;
+        if (pendingWritesCount === 0) setStatusBadge('local');
+        return false;
+      } finally {
+        isFetchingSheet = false;
+      }
+    }
+
+    function enqueueSheetWrite(action, payload) {
+      syncEpoch++;
+      const apiUrl = getActiveApiUrl();
+      if (!apiUrl) {
+        setStatusBadge('local');
+        return Promise.resolve(false);
+      }
+
+      return new Promise((resolve) => {
+        writeQueue.push({ action, payload, resolve });
+        pendingWritesCount++;
+        setStatusBadge('syncing');
+        processWriteQueue();
+      });
+    }
+
+    async function processWriteQueue() {
+      if (isProcessingQueue) return;
+      isProcessingQueue = true;
+
+      while (writeQueue.length > 0) {
+        let item = writeQueue.shift();
+        const coalescedResolvers = [item.resolve];
+
+        // Coalesce consecutive updateCheck events into a single batchUpdateChecks call
+        if (item.action === 'updateCheck') {
+          const batchItems = [item.payload];
+          while (writeQueue.length > 0 && writeQueue[0].action === 'updateCheck') {
+            const next = writeQueue.shift();
+            batchItems.push(next.payload);
+            coalescedResolvers.push(next.resolve);
+          }
+          if (batchItems.length > 1) {
+            item = { action: 'batchUpdateChecks', payload: { items: batchItems } };
+          }
+        }
+
+        const apiUrl = getActiveApiUrl();
+        let success = false;
+        let responseData = null;
+
+        try {
+          if (!apiUrl) throw new Error('Google Sheet URL not configured');
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: item.action, payload: item.payload }),
+            redirect: 'follow'
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          if (!json || !json.ok) throw new Error((json && json.error) || 'Write failed');
+          success = true;
+          responseData = json.data || null;
+          isSheetConnected = true;
+        } catch (err) {
+          console.error(`Google Sheets write error (${item.action}):`, err);
+          isSheetConnected = false;
+          showToast('Saved locally — Google Sheet sync failed.', 'error');
+        } finally {
+          pendingWritesCount = Math.max(0, pendingWritesCount - coalescedResolvers.length);
+          syncEpoch++;
+
+          if (success && pendingWritesCount === 0 && responseData) {
+            applyRemotePayload(responseData);
+          }
+
+          if (pendingWritesCount === 0) {
+            setStatusBadge(isSheetConnected ? 'live' : 'local');
+          }
+
+          coalescedResolvers.forEach(fn => fn(success));
+        }
+      }
+
+      isProcessingQueue = false;
+    }
+
+    function startPolling() {
+      if (pollTimerId) clearInterval(pollTimerId);
+      pollTimerId = setInterval(() => {
+        if (document.visibilityState === 'visible' && getActiveApiUrl() && pendingWritesCount === 0 && !isFetchingSheet) {
+          fetchFromSheets({ silent: true });
+        }
+      }, POLL_INTERVAL_MS);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && getActiveApiUrl() && pendingWritesCount === 0) {
+        fetchFromSheets({ silent: true });
+      }
+    });
+
+    window.addEventListener('online', () => {
+      if (getActiveApiUrl() && pendingWritesCount === 0) {
+        fetchFromSheets({ silent: false });
+      }
+    });
 
     // =========================================================================
     // 7. AUTHENTICATION & ROLE VIEW CONTROLLER
@@ -1969,28 +2248,12 @@
     }
 
     // =========================================================================
-    // 9. STATE WRITE OPERATIONS (Optimistic Local + Firebase Realtime Sync)
+    // 9. STATE WRITE OPERATIONS (Optimistic Local + Google Sheets Sync)
     // =========================================================================
-    function syncFieldToFirebase(subPath, value) {
+    function commitLocalAndSync(action, payload) {
       saveStateToLocal(boardState);
       renderAll();
-      if (db) {
-        return set(ref(db, `territoryChange/state/${subPath}`), value).catch(err => {
-          console.error(`Firebase sync error (${subPath}):`, err);
-        });
-      }
-      return Promise.resolve();
-    }
-
-    function syncUpdatesToFirebase(updatesObj) {
-      saveStateToLocal(boardState);
-      renderAll();
-      if (db && stateRef) {
-        return update(stateRef, updatesObj).catch(err => {
-          console.error('Firebase update error:', err);
-        });
-      }
-      return Promise.resolve();
+      return enqueueSheetWrite(action, payload);
     }
 
     function updateDepotCheck(depotCode, category, isChecked) {
@@ -1998,7 +2261,7 @@
         boardState.checks[depotCode] = { AG: false, ONCO: false, OPHTHA: false };
       }
       boardState.checks[depotCode][category] = isChecked;
-      syncFieldToFirebase(`checks/${depotCode}/${category}`, isChecked);
+      commitLocalAndSync('updateCheck', { code: depotCode, category, checked: isChecked });
     }
 
     function saveGroupSignature(assignTo, name, date) {
@@ -2006,11 +2269,21 @@
       if (name && name.trim()) {
         const sigObj = { name: name.trim(), date: date.trim() || getFormattedToday() };
         boardState.groupSignatures[safeKey] = sigObj;
-        syncFieldToFirebase(`groupSignatures/${safeKey}`, sigObj);
+        commitLocalAndSync('saveGroupSignature', {
+          safeKey,
+          assignTo,
+          name: sigObj.name,
+          date: sigObj.date
+        });
         showToast(`Signed for ${assignTo}`);
       } else {
         delete boardState.groupSignatures[safeKey];
-        syncFieldToFirebase(`groupSignatures/${safeKey}`, null);
+        commitLocalAndSync('saveGroupSignature', {
+          safeKey,
+          assignTo,
+          name: '',
+          date: ''
+        });
         showToast(`Signature cleared for ${assignTo}`, 'info');
       }
     }
@@ -2020,13 +2293,7 @@
       const sigDate = sigName ? (date.trim() || getFormattedToday()) : '';
       boardState.summary[divKey].sigName = sigName;
       boardState.summary[divKey].sigDate = sigDate;
-      saveStateToLocal(boardState);
-      renderAll();
-
-      if (db) {
-        update(ref(db, `territoryChange/state/summary/${divKey}`), { sigName, sigDate })
-          .catch(err => console.error('Firebase division sig error:', err));
-      }
+      commitLocalAndSync('saveDivisionSignature', { division: divKey, sigName, sigDate });
       showToast(sigName ? `Signed for ${divKey}` : `Signature cleared for ${divKey}`, sigName ? 'success' : 'info');
     }
 
@@ -2142,13 +2409,34 @@
     }
 
     // =========================================================================
-    // 11. MANAGE DEPOTS & ACCESS MODAL (3 TABS — ADMIN ONLY)
+    // 11. MANAGE DEPOTS & ACCESS MODAL (4 TABS — ADMIN ONLY)
     // =========================================================================
+    function renderSheetSyncPanel() {
+      const input = document.getElementById('input-sheet-url');
+      const note = document.getElementById('sheet-url-source-note');
+      const fb = document.getElementById('sheet-url-feedback');
+      if (fb) fb.classList.add('hidden');
+
+      const hasHardcoded = Boolean(DEFAULT_SHEETS_API_URL && DEFAULT_SHEETS_API_URL.trim());
+      if (input) {
+        input.value = getActiveApiUrl();
+        input.readOnly = hasHardcoded;
+        input.classList.toggle('bg-slate-100', hasHardcoded);
+      }
+      if (note) {
+        note.innerHTML = hasHardcoded
+          ? 'Configured globally via <code>DEFAULT_SHEETS_API_URL</code> inside <code>index.html</code> (active for all team members).'
+          : 'Saved in this browser. For automatic team-wide connection, paste this URL into <code>DEFAULT_SHEETS_API_URL</code> inside <code>index.html</code>.';
+      }
+      updateLastSyncedDisplay();
+    }
+
     function switchManageTab(tabName) {
       const tabs = {
         depots: { btn: document.getElementById('tab-btn-depots'), panel: document.getElementById('tab-panel-depots') },
         users: { btn: document.getElementById('tab-btn-users'), panel: document.getElementById('tab-panel-users') },
-        security: { btn: document.getElementById('tab-btn-security'), panel: document.getElementById('tab-panel-security') }
+        security: { btn: document.getElementById('tab-btn-security'), panel: document.getElementById('tab-panel-security') },
+        sync: { btn: document.getElementById('tab-btn-sync'), panel: document.getElementById('tab-panel-sync') }
       };
       const restoreBtn = document.getElementById('btn-restore-defaults');
 
@@ -2168,16 +2456,35 @@
         document.getElementById('change-pin-error').classList.add('hidden');
         document.getElementById('change-pin-success').classList.add('hidden');
       }
+      if (tabName === 'sync') renderSheetSyncPanel();
     }
 
     function openManageModal() {
       switchManageTab('depots');
       renderManageList();
       renderUserAccessList();
+      renderSheetSyncPanel();
       document.getElementById('form-change-pin').reset();
       const modal = document.getElementById('modal-manage');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    function openQuickSheetModal() {
+      const input = document.getElementById('quick-sheet-url-input');
+      const errEl = document.getElementById('quick-sheet-url-error');
+      if (input) input.value = getActiveApiUrl();
+      if (errEl) errEl.classList.add('hidden');
+      const modal = document.getElementById('modal-sheet-url');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input && input.focus(), 50);
+    }
+
+    function closeQuickSheetModal() {
+      const modal = document.getElementById('modal-sheet-url');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function closeManageModal() {
@@ -2300,6 +2607,62 @@
       updateAdminLoginFormsVisibility();
       applyAuthView();
 
+      // Start initial Google Sheets sync & auto-polling
+      if (getActiveApiUrl()) {
+        fetchFromSheets({ silent: false });
+      } else {
+        setStatusBadge('local');
+      }
+      startPolling();
+
+      // Manual Sync Now Button (Header)
+      document.getElementById('btn-sync-now').addEventListener('click', async () => {
+        if (!getActiveApiUrl()) {
+          if (currentAuth && currentAuth.role === 'admin') {
+            openManageModal();
+            switchManageTab('sync');
+          } else {
+            showToast('Google Sheet URL is not configured yet.', 'info');
+          }
+          return;
+        }
+        const ok = await fetchFromSheets({ silent: false, force: true });
+        showToast(ok ? 'Synced with Google Sheet' : 'Could not reach Google Sheet', ok ? 'success' : 'error');
+      });
+
+      // Login Screen Quick Sheet URL Config
+      document.getElementById('btn-login-config-sheet').addEventListener('click', openQuickSheetModal);
+      document.getElementById('btn-close-sheet-modal').addEventListener('click', closeQuickSheetModal);
+      document.getElementById('btn-cancel-sheet-modal').addEventListener('click', closeQuickSheetModal);
+      document.getElementById('form-quick-sheet-url').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const url = document.getElementById('quick-sheet-url-input').value.trim();
+        const errEl = document.getElementById('quick-sheet-url-error');
+        const submitBtn = document.getElementById('btn-save-quick-sheet');
+        errEl.classList.add('hidden');
+
+        if (!url.startsWith('https://')) {
+          errEl.textContent = 'Please enter a valid https:// Google Apps Script Web App URL.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Connecting...';
+        saveApiUrlToLocal(url);
+        const ok = await fetchFromSheets({ silent: false, force: true });
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Connect';
+
+        if (ok) {
+          closeQuickSheetModal();
+          showToast('Connected to Google Sheet!');
+        } else {
+          errEl.textContent = 'Could not connect to that URL. Verify it is deployed as "Who has access: Anyone".';
+          errEl.classList.remove('hidden');
+        }
+      });
+
       // Password Visibility Toggle Delegation
       document.addEventListener('click', (e) => {
         const btn = e.target.closest('.toggle-pw-btn');
@@ -2370,9 +2733,7 @@
         const hashed = await hashPin(newPin);
         adminPinHash = hashed;
         savePinHashToLocal(hashed);
-        if (db && pinHashRef) {
-          set(pinHashRef, hashed).catch(err => console.error('Failed to sync admin PIN:', err));
-        }
+        enqueueSheetWrite('setAdminPin', { hash: hashed });
 
         currentAuth = { role: 'admin' };
         saveAuthSession(currentAuth);
@@ -2408,12 +2769,12 @@
       // Month & Year sync
       document.getElementById('select-month').addEventListener('change', (e) => {
         boardState.month = e.target.value;
-        syncFieldToFirebase('month', boardState.month);
+        commitLocalAndSync('updatePeriod', { month: boardState.month });
       });
 
       document.getElementById('input-year').addEventListener('change', (e) => {
         boardState.year = e.target.value.trim() || '2026';
-        syncFieldToFirebase('year', boardState.year);
+        commitLocalAndSync('updatePeriod', { year: boardState.year });
       });
 
       // Local Filter & Search (Admin)
@@ -2430,12 +2791,12 @@
       // Divisional Summary "Done by" inputs
       document.getElementById('input-pharma-done').addEventListener('change', (e) => {
         boardState.summary.Pharma.doneBy = e.target.value.trim();
-        syncFieldToFirebase('summary/Pharma/doneBy', boardState.summary.Pharma.doneBy);
+        commitLocalAndSync('updateSummaryDoneBy', { division: 'Pharma', doneBy: boardState.summary.Pharma.doneBy });
       });
 
       document.getElementById('input-dnr-done').addEventListener('change', (e) => {
         boardState.summary.DNR.doneBy = e.target.value.trim();
-        syncFieldToFirebase('summary/DNR/doneBy', boardState.summary.DNR.doneBy);
+        commitLocalAndSync('updateSummaryDoneBy', { division: 'DNR', doneBy: boardState.summary.DNR.doneBy });
       });
 
       // Main Table Event Delegation
@@ -2507,11 +2868,7 @@
               Pharma: { doneBy: '', sigName: '', sigDate: '' },
               DNR:    { doneBy: '', sigName: '', sigDate: '' }
             };
-            syncUpdatesToFirebase({
-              checks: clearedChecks,
-              groupSignatures: {},
-              summary: boardState.summary
-            }).then(() => showToast('Month reset successfully!'));
+            commitLocalAndSync('resetMonth', {}).then(() => showToast('Month reset successfully!'));
           }
         );
       });
@@ -2520,8 +2877,49 @@
       document.getElementById('tab-btn-depots').addEventListener('click', () => switchManageTab('depots'));
       document.getElementById('tab-btn-users').addEventListener('click', () => switchManageTab('users'));
       document.getElementById('tab-btn-security').addEventListener('click', () => switchManageTab('security'));
+      document.getElementById('tab-btn-sync').addEventListener('click', () => switchManageTab('sync'));
       document.getElementById('btn-close-manage').addEventListener('click', closeManageModal);
       document.getElementById('btn-done-manage').addEventListener('click', closeManageModal);
+
+      // Google Sheet Sync Tab Controls
+      document.getElementById('form-sheet-url').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fb = document.getElementById('sheet-url-feedback');
+        fb.classList.add('hidden');
+
+        if (!(DEFAULT_SHEETS_API_URL && DEFAULT_SHEETS_API_URL.trim())) {
+          const entered = document.getElementById('input-sheet-url').value.trim();
+          if (!entered) {
+            saveApiUrlToLocal('');
+            isSheetConnected = false;
+            setStatusBadge('local');
+            fb.className = 'text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2';
+            fb.textContent = 'Google Sheet URL cleared. Running in Local Mode.';
+            return;
+          }
+          if (!entered.startsWith('https://')) {
+            fb.className = 'text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2';
+            fb.textContent = 'Please enter a valid https:// Google Apps Script Web App URL.';
+            return;
+          }
+          saveApiUrlToLocal(entered);
+        }
+
+        const ok = await fetchFromSheets({ silent: false, force: true });
+        if (ok) {
+          fb.className = 'text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2';
+          fb.textContent = 'Connected successfully and synced with Google Sheet!';
+          showToast('Connected to Google Sheet!');
+        } else {
+          fb.className = 'text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2';
+          fb.textContent = 'Connection failed. Check the Web App URL and ensure access is set to "Anyone".';
+        }
+      });
+
+      document.getElementById('btn-panel-sync-now').addEventListener('click', async () => {
+        const ok = await fetchFromSheets({ silent: false, force: true });
+        showToast(ok ? 'Synced with Google Sheet' : 'Sync failed — check Sheet URL', ok ? 'success' : 'error');
+      });
 
       // Add Depot
       document.getElementById('form-add-depot').addEventListener('submit', (e) => {
@@ -2534,10 +2932,7 @@
         boardState.depots = [...boardState.depots, { code, name, assignTo }];
         boardState.checks[code] = { AG: false, ONCO: false, OPHTHA: false };
 
-        syncUpdatesToFirebase({
-          depots: boardState.depots,
-          [`checks/${code}`]: { AG: false, ONCO: false, OPHTHA: false }
-        }).then(() => {
+        commitLocalAndSync('addDepot', { code, name, assignTo }).then(() => {
           e.target.reset();
           showToast(`Added depot ${name} (${code})`);
         });
@@ -2554,15 +2949,19 @@
 
         const oldCode = boardState.depots[idx].code;
         boardState.depots = boardState.depots.map((d, i) => i === idx ? { ...d, [field]: val } : d);
+        const updatedDepot = boardState.depots[idx];
 
-        const updates = { depots: boardState.depots };
         if (field === 'code' && oldCode !== val) {
           boardState.checks[val] = boardState.checks[oldCode] || { AG: false, ONCO: false, OPHTHA: false };
           delete boardState.checks[oldCode];
-          updates[`checks/${val}`] = boardState.checks[val];
-          updates[`checks/${oldCode}`] = null;
         }
-        syncUpdatesToFirebase(updates).then(() => showToast('Depot updated across all devices'));
+        commitLocalAndSync('updateDepot', {
+          index: idx,
+          oldCode,
+          code: updatedDepot.code,
+          name: updatedDepot.name,
+          assignTo: updatedDepot.assignTo
+        }).then(() => showToast('Depot updated across all devices'));
       });
 
       // Delete Depot
@@ -2579,10 +2978,8 @@
           () => {
             boardState.depots = boardState.depots.filter((_, i) => i !== idx);
             delete boardState.checks[depot.code];
-            syncUpdatesToFirebase({
-              depots: boardState.depots,
-              [`checks/${depot.code}`]: null
-            }).then(() => showToast(`Removed ${depot.name}`, 'info'));
+            commitLocalAndSync('deleteDepot', { index: idx, code: depot.code })
+              .then(() => showToast(`Removed ${depot.name}`, 'info'));
           }
         );
       });
@@ -2599,7 +2996,7 @@
             });
             boardState.depots = JSON.parse(JSON.stringify(DEFAULT_DEPOTS));
             boardState.checks = defaultChecks;
-            syncUpdatesToFirebase({ depots: boardState.depots, checks: defaultChecks })
+            commitLocalAndSync('restoreDefaultDepots', {})
               .then(() => showToast('Restored default 27 depots'));
           }
         );
@@ -2624,20 +3021,14 @@
           const hashed = await hashPin(rawPin);
           userPinsMap[safeKey] = hashed;
           saveUserPinsToLocal(userPinsMap);
-          if (db) {
-            set(ref(db, `territoryChange/settings/userPins/${safeKey}`), hashed)
-              .catch(err => console.error('Failed to sync user PIN:', err));
-          }
+          enqueueSheetWrite('setUserPin', { safeKey, assignTo: assignee, hash: hashed });
           if (input) input.value = '';
           renderUserAccessList();
           showToast(`Access PIN set for ${assignee}`);
         } else if (action === 'revoke-user-pin') {
           delete userPinsMap[safeKey];
           saveUserPinsToLocal(userPinsMap);
-          if (db) {
-            set(ref(db, `territoryChange/settings/userPins/${safeKey}`), null)
-              .catch(err => console.error('Failed to revoke user PIN:', err));
-          }
+          enqueueSheetWrite('revokeUserPin', { safeKey });
           renderUserAccessList();
           showToast(`Access PIN revoked for ${assignee}`, 'info');
         }
@@ -2674,9 +3065,7 @@
         const newHash = await hashPin(newPin);
         adminPinHash = newHash;
         savePinHashToLocal(newHash);
-        if (db && pinHashRef) {
-          set(pinHashRef, newHash).catch(err => console.error('Failed to update admin PIN:', err));
-        }
+        enqueueSheetWrite('setAdminPin', { hash: newHash });
         e.target.reset();
         okEl.textContent = 'Admin PIN updated and synced securely.';
         okEl.classList.remove('hidden');
