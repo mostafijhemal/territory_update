@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Customer Territory Change — Live Monthly Tracker</title>
+  <title>AristoPharma Ltd. — Customer Territory Change</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- SheetJS for Excel (.xlsx) Export -->
@@ -227,7 +227,7 @@
 
       .col-code { width: 10%; text-align: center !important; font-weight: 700 !important; }
       .col-name { width: 20%; text-align: left !important; font-weight: 600 !important; }
-      .col-assign { width: 16%; text-align: left !important; font-weight: 600 !important; }
+      .col-assign { width: 16%; text-align: left !important; font-weight: 600 !important; overflow-wrap: break-word !important; }
       .col-check { width: 9%; text-align: center !important; }
 
       .print-yes {
@@ -245,9 +245,11 @@
       .print-sig-dashed {
         border-top: 1px dashed #64748b !important;
         padding-top: 2px !important;
-        font-size: 7.5pt !important;
+        font-size: 7.4pt !important;
+        line-height: 1.15 !important;
         color: #0f172a !important;
-        white-space: nowrap !important;
+        white-space: normal !important;
+        overflow-wrap: break-word !important;
         text-align: center !important;
       }
 
@@ -350,14 +352,17 @@
   <div id="login-screen" class="no-print min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-slate-50 to-indigo-50/40">
     <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
       <!-- Top Brand Header -->
-      <div class="bg-slate-900 px-6 py-6 text-center">
-        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-white/10 text-white mb-3 border border-white/15">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-          </svg>
+      <div class="bg-slate-900 px-6 py-5 text-center">
+        <div class="inline-flex items-center justify-center gap-3">
+          <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 text-white border border-white/15 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </div>
+          <h1 class="text-2xl font-extrabold text-white tracking-tight">AristoPharma Ltd.</h1>
         </div>
-        <h1 class="text-xl font-bold text-white tracking-tight">Customer Territory Change</h1>
-        <p class="text-xs text-slate-300 mt-1">Monthly Depot Verification &amp; Authorization Sheet</p>
+        <p class="text-sm font-semibold text-indigo-300 mt-2">Customer Territory Change</p>
+        <p class="text-xs text-slate-400 mt-0.5">Monthly Depot Verification &amp; Authorization Sheet</p>
         <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
           <span id="login-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
@@ -570,105 +575,111 @@
          SCREEN HEADER & CONTROLS (Hidden in Print)
          ===================================================================== -->
     <header class="no-print bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-6 mb-5">
-      <!-- Row 1: Title + Live Sync Badge + Logged-in User Badge + Clean Single-Row Action Toolbar -->
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-900 text-white shadow-sm shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-            </svg>
-          </span>
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight truncate">Customer Territory Change</h1>
-              <!-- Live Connection Status Indicator + Manual Sync -->
-              <span id="live-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
-                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                Connecting...
-              </span>
-              <button
-                id="btn-sync-now"
-                type="button"
-                title="Sync now from Google Sheet"
-                class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 transition cursor-pointer"
-                aria-label="Sync now"
-              >
-                <svg id="sync-now-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-              </button>
-              <!-- Logged-in User Role Badge -->
-              <span id="user-role-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
-                Admin
-              </span>
-            </div>
-            <p class="text-xs text-slate-500 mt-0.5">Monthly Depot Verification &amp; Authorization Sheet</p>
-          </div>
-        </div>
+      <!-- Row 1: Brand + Status + Role Badge on Top Line; Subtitle + Single-Row Action Toolbar Below -->
+      <div class="flex items-start gap-3">
+        <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-900 text-white shadow-sm shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+        </span>
 
-        <!-- Action Toolbar: Single clean right-aligned row on desktop -->
-        <div class="flex flex-wrap lg:flex-nowrap items-center lg:justify-end gap-2 shrink-0">
-          <!-- Admin-Only Action Buttons + Divider -->
-          <div id="admin-action-buttons" class="flex flex-wrap lg:flex-nowrap items-center gap-2">
+        <div class="flex-1 min-w-0">
+          <!-- Line 1: Company Name + Live Sync Badge + Refresh + Role Badge -->
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">AristoPharma Ltd.</h1>
+            <!-- Live Connection Status Indicator + Manual Sync -->
+            <span id="live-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+              Connecting...
+            </span>
             <button
-              id="btn-export-excel"
+              id="btn-sync-now"
               type="button"
-              class="h-9 px-3 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap transition bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-xs cursor-pointer"
+              title="Sync now from Google Sheet"
+              class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 transition cursor-pointer"
+              aria-label="Sync now"
             >
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              Export Excel
-            </button>
-
-            <button
-              id="btn-print"
-              type="button"
-              class="h-9 px-3 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap transition bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white shadow-xs cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-              </svg>
-              Print / PDF
-            </button>
-
-            <button
-              id="btn-manage"
-              type="button"
-              class="h-9 px-3 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap transition bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 shadow-2xs cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              Manage &amp; Access
-            </button>
-
-            <button
-              id="btn-reset"
-              type="button"
-              class="h-9 px-3 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap transition bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg id="sync-now-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              Reset Month
             </button>
-
-            <span class="h-5 w-px bg-slate-200 hidden sm:block mx-0.5" aria-hidden="true"></span>
+            <!-- Logged-in User Role Badge -->
+            <span id="user-role-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+              Admin
+            </span>
           </div>
 
-          <!-- Logout Button (Visible to both Admin & Employee) -->
-          <button
-            id="btn-logout"
-            type="button"
-            class="h-9 px-3 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap transition bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 cursor-pointer"
-          >
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-            Logout
-          </button>
+          <!-- Line 2: App Subtitle + Right-Aligned Action Toolbar -->
+          <div class="mt-1.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+            <p class="text-xs sm:text-[13px] font-semibold text-indigo-700 leading-snug">
+              Customer Territory Change <span class="font-normal text-slate-400 mx-0.5">&bull;</span> <span class="font-normal text-xs text-slate-500">Monthly Depot Verification &amp; Authorization Sheet</span>
+            </p>
+
+            <!-- Action Toolbar: Single clean right-aligned row on desktop -->
+            <div class="flex flex-wrap lg:flex-nowrap items-center lg:justify-end gap-1.5 shrink-0">
+              <!-- Admin-Only Action Buttons + Divider -->
+              <div id="admin-action-buttons" class="flex flex-wrap lg:flex-nowrap items-center gap-1.5">
+                <button
+                  id="btn-export-excel"
+                  type="button"
+                  class="h-8 px-2.5 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap transition bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-xs cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  Export Excel
+                </button>
+
+                <button
+                  id="btn-print"
+                  type="button"
+                  class="h-8 px-2.5 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap transition bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white shadow-xs cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                  </svg>
+                  Print / PDF
+                </button>
+
+                <button
+                  id="btn-manage"
+                  type="button"
+                  class="h-8 px-2.5 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap transition bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 shadow-2xs cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  Manage &amp; Access
+                </button>
+
+                <button
+                  id="btn-reset"
+                  type="button"
+                  class="h-8 px-2.5 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap transition bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  Reset Month
+                </button>
+
+                <span class="h-5 w-px bg-slate-200 hidden sm:block mx-0.5" aria-hidden="true"></span>
+              </div>
+
+              <!-- Logout Button (Visible to both Admin & Employee) -->
+              <button
+                id="btn-logout"
+                type="button"
+                class="h-8 px-2.5 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap transition bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                Logout
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -809,7 +820,7 @@
     </section>
 
     <!-- =====================================================================
-         DIVISIONAL SUMMARY & AUTHORIZATION (Admin Only on Screen & Print)
+         DIVISIONAL SUMMARY & AUTHORIZATION (Visible to All Users)
          ===================================================================== -->
     <section id="divisional-summary-section" class="print-summary-section bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5">
       <div class="flex items-center gap-2 mb-3 no-print">
@@ -887,7 +898,7 @@
 
     <!-- Screen Footer Note -->
     <footer class="no-print mt-6 text-center text-xs text-slate-400">
-      Connected to Google Sheets &bull; Changes sync automatically across devices with offline local fallback.
+      AristoPharma Ltd. &bull; Connected to Google Sheets &bull; Changes sync automatically across devices with offline local fallback.
     </footer>
   </div>
 
@@ -964,7 +975,7 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
-            User Access
+            Employees &amp; Access
           </button>
           <button
             type="button"
@@ -1003,7 +1014,8 @@
             </div>
             <div class="sm:col-span-3">
               <label class="block text-xs font-semibold text-slate-600 mb-1">Assign To</label>
-              <input id="new-depot-assign" type="text" required placeholder="e.g. Mamun" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input id="new-depot-assign" list="employee-name-options" type="text" required placeholder="Select or type name" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <datalist id="employee-name-options"></datalist>
             </div>
             <div class="sm:col-span-2">
               <button type="submit" class="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
@@ -1028,13 +1040,34 @@
         </div>
       </div>
 
-      <!-- TAB 2 PANEL: USER ACCESS (Employee PIN Management) -->
-      <div id="tab-panel-users" class="hidden flex-1 overflow-y-auto p-4 sm:p-5">
-        <div class="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-          Set or revoke individual access PINs for each Employee. Employees can only log in after their PIN is set here, and they will only see their own assigned depots.
+      <!-- TAB 2 PANEL: EMPLOYEES & USER ACCESS -->
+      <div id="tab-panel-users" class="hidden flex-1 flex flex-col overflow-hidden">
+        <!-- Add New Employee Form -->
+        <div class="p-4 sm:px-5 bg-indigo-50/40 border-b border-slate-200">
+          <form id="form-add-employee" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end" autocomplete="off">
+            <div class="sm:col-span-5">
+              <label for="new-employee-name" class="block text-xs font-semibold text-slate-600 mb-1">Employee Full Name</label>
+              <input id="new-employee-name" type="text" required placeholder="e.g. Md. Mamunur Rashid" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="new-employee-pin" class="block text-xs font-semibold text-slate-600 mb-1">Initial Access PIN <span class="font-normal text-slate-400">(optional)</span></label>
+              <input id="new-employee-pin" type="password" placeholder="Min 4 chars / digits" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="sm:col-span-3">
+              <button type="submit" class="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
+                + Add Employee
+              </button>
+            </div>
+          </form>
         </div>
-        <div id="user-access-list" class="space-y-2.5">
-          <!-- Rendered dynamically per unique Assignee -->
+
+        <div class="flex-1 overflow-y-auto p-4 sm:p-5">
+          <div class="mb-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+            Add new employees, edit full names (auto-updates assigned depots &amp; signatures), set/revoke login PINs, or remove/replace departing employees with 1-click depot transfer.
+          </div>
+          <div id="user-access-list" class="space-y-2.5">
+            <!-- Rendered dynamically per Employee -->
+          </div>
         </div>
       </div>
 
@@ -1275,6 +1308,116 @@
   </div>
 
   <!-- =======================================================================
+       MODAL 5: EDIT / RENAME EMPLOYEE FULL NAME (Admin Only)
+       ======================================================================= -->
+  <div id="modal-rename-emp" class="no-print fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-lg font-bold text-slate-900">Edit Employee Full Name</h3>
+        <button type="button" id="btn-close-rename-emp" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">
+        Renaming updates all assigned depots, signatures, and login list automatically while preserving their existing PIN.
+      </p>
+      <form id="form-rename-emp" class="space-y-3" autocomplete="off">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Current Name</label>
+          <div id="rename-emp-current" class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-sm font-semibold text-slate-700"></div>
+        </div>
+        <div>
+          <label for="rename-emp-input" class="block text-xs font-semibold text-slate-600 mb-1">New Full Name</label>
+          <input
+            id="rename-emp-input"
+            type="text"
+            required
+            placeholder="e.g. Md. Mamunur Rashid"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <p id="rename-emp-error" class="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 hidden"></p>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" id="btn-cancel-rename-emp" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">
+            Save Name
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 6: REMOVE / REPLACE EMPLOYEE & TRANSFER DEPOTS (Admin Only)
+       ======================================================================= -->
+  <div id="modal-remove-emp" class="no-print fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-lg font-bold text-slate-900">Remove / Replace Employee</h3>
+        <button type="button" id="btn-close-remove-emp" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p id="remove-emp-summary" class="text-xs text-slate-600 mb-3"></p>
+
+      <form id="form-remove-emp" class="space-y-3" autocomplete="off">
+        <div id="remove-emp-reassign-box" class="space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <label for="remove-emp-target" class="block text-xs font-semibold text-slate-700 mb-1">Reassign Depots To</label>
+            <select
+              id="remove-emp-target"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></select>
+          </div>
+
+          <div id="remove-emp-new-fields" class="hidden space-y-2.5 pt-1 border-t border-slate-200">
+            <div>
+              <label for="remove-emp-new-name" class="block text-xs font-semibold text-slate-600 mb-1">New Replacement Employee Full Name</label>
+              <input
+                id="remove-emp-new-name"
+                type="text"
+                placeholder="Enter replacement full name"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div>
+              <label for="remove-emp-new-pin" class="block text-xs font-semibold text-slate-600 mb-1">Access PIN for Replacement <span class="font-normal text-slate-400">(optional, min 4)</span></label>
+              <input
+                id="remove-emp-new-pin"
+                type="password"
+                placeholder="Min 4 characters or digits"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+          This will immediately revoke <strong id="remove-emp-warn-name"></strong>'s login PIN and remove them from the employee list.
+        </div>
+
+        <p id="remove-emp-error" class="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 hidden"></p>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" id="btn-cancel-remove-emp" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" id="btn-confirm-remove-emp" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer">
+            Remove Employee
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
        GOOGLE SHEETS (APPS SCRIPT) SYNC ENGINE & APPLICATION LOGIC
        ======================================================================= -->
   <script>
@@ -1467,13 +1610,18 @@
 
     function buildInitialBoardData() {
       const checks = {};
+      const empSet = new Set();
       DEFAULT_DEPOTS.forEach(d => {
         checks[d.code] = { AG: false, ONCO: false, OPHTHA: false };
+        if (d.assignTo && d.assignTo.trim() && d.assignTo.trim().toLowerCase() !== 'unassigned') {
+          empSet.add(d.assignTo.trim());
+        }
       });
       return {
         month: 'December',
         year: '2026',
         depots: JSON.parse(JSON.stringify(DEFAULT_DEPOTS)),
+        employees: Array.from(empSet),
         checks,
         groupSignatures: {},
         summary: {
@@ -1489,10 +1637,28 @@
         ? (Array.isArray(val.depots) ? val.depots.filter(Boolean) : Object.values(val.depots))
         : JSON.parse(JSON.stringify(DEFAULT_DEPOTS));
 
+      const rawEmployees = Array.isArray(val.employees)
+        ? val.employees.map(e => String(e || '').trim()).filter(e => e && e.toLowerCase() !== 'unassigned')
+        : [];
+      const empList = [];
+      const seen = new Set();
+      const addEmp = (n) => {
+        const clean = String(n || '').trim();
+        if (!clean || clean.toLowerCase() === 'unassigned') return;
+        const key = clean.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          empList.push(clean);
+        }
+      };
+      rawDepots.forEach(d => addEmp(d.assignTo));
+      rawEmployees.forEach(addEmp);
+
       return {
         month: val.month || 'December',
         year: val.year || '2026',
         depots: rawDepots,
+        employees: empList,
         checks: val.checks || {},
         groupSignatures: val.groupSignatures || {},
         summary: {
@@ -1580,6 +1746,8 @@
     let localSearchQuery = '';
 
     let editingSigTarget = null;
+    let renamingEmployeeName = null;
+    let removingEmployeeName = null;
     let pendingConfirmCallback = null;
 
     // =========================================================================
@@ -1636,6 +1804,32 @@
         groupsMap.get(key).push(depot);
       });
       return Array.from(groupsMap.entries()).map(([assignTo, items]) => ({ assignTo, items }));
+    }
+
+    function getAllEmployees() {
+      const list = [];
+      const seen = new Set();
+      const add = (n) => {
+        const clean = String(n || '').trim();
+        if (!clean || clean.toLowerCase() === 'unassigned') return;
+        const key = clean.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          list.push(clean);
+        }
+      };
+      (boardState.depots || []).forEach(d => add(d.assignTo));
+      (boardState.employees || []).forEach(add);
+      return list;
+    }
+
+    function getInitials(name) {
+      const words = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (words.length === 0) return '??';
+      if (words.length === 1) return words[0].substring(0, 2).toUpperCase();
+      const filtered = words.filter(w => !/^(md\.?|mr\.?|mrs\.?|ms\.?|dr\.?)$/i.test(w));
+      const src = filtered.length >= 2 ? filtered : words;
+      return (src[0][0] + src[src.length - 1][0]).toUpperCase();
     }
 
     function setStatusBadge(mode) {
@@ -1746,6 +1940,18 @@
       renderLoginOptions();
       updateAdminLoginFormsVisibility();
 
+      // Auto-logout employee if Admin revoked their PIN, renamed, or removed them
+      if (currentAuth && currentAuth.role === 'employee') {
+        const safeKey = toSafeKey(currentAuth.assignee);
+        if (!userPinsMap[safeKey]) {
+          currentAuth = null;
+          saveAuthSession(null);
+          applyAuthView();
+          showToast('Your access was updated or revoked by Admin. Please log in again.', 'info');
+          return;
+        }
+      }
+
       if (currentAuth) {
         renderAll();
       }
@@ -1852,8 +2058,13 @@
           isSheetConnected = true;
         } catch (err) {
           console.error(`Google Sheets write error (${item.action}):`, err);
-          isSheetConnected = false;
-          showToast('Saved locally — Google Sheet sync failed.', 'error');
+          const errMsg = err && err.message ? err.message : '';
+          if (errMsg.includes('Unknown action')) {
+            showToast('Update & redeploy apps-script/Code.gs (New version) in Google Sheets to sync this change.', 'error');
+          } else {
+            isSheetConnected = false;
+            showToast('Saved locally — Google Sheet sync failed.', 'error');
+          }
         } finally {
           pendingWritesCount = Math.max(0, pendingWritesCount - coalescedResolvers.length);
           syncEpoch++;
@@ -1901,15 +2112,16 @@
       const select = document.getElementById('login-employee-select');
       if (!select) return;
       const prev = select.value;
-      const groups = getGroupedDepots(boardState.depots);
+      const employees = getAllEmployees();
       select.innerHTML = '';
-      groups.forEach(g => {
+      employees.forEach(empName => {
+        const count = (boardState.depots || []).filter(d => (d.assignTo || '').trim() === empName).length;
         const opt = document.createElement('option');
-        opt.value = g.assignTo;
-        opt.textContent = `${g.assignTo} (${g.items.length} Depots)`;
+        opt.value = empName;
+        opt.textContent = `${empName} (${count} Depot${count === 1 ? '' : 's'})`;
         select.appendChild(opt);
       });
-      if (prev && groups.some(g => g.assignTo === prev)) {
+      if (prev && employees.includes(prev)) {
         select.value = prev;
       }
     }
@@ -1989,7 +2201,7 @@
         adminActions.classList.add('hidden');
         adminFilterBar.classList.add('hidden');
         empPeriodBar.classList.remove('hidden');
-        summarySection.classList.add('hidden');
+        summarySection.classList.remove('hidden');
         progressLabel.textContent = `My Completion Progress (${currentAuth.assignee})`;
       }
 
@@ -2497,7 +2709,23 @@
       const tbody = document.getElementById('manage-depot-list');
       tbody.innerHTML = '';
 
+      const employees = getAllEmployees();
+      const datalist = document.getElementById('employee-name-options');
+      if (datalist) {
+        datalist.innerHTML = employees.map(e => `<option value="${escapeHtml(e)}"></option>`).join('');
+      }
+
       boardState.depots.forEach((depot, index) => {
+        const curAssign = (depot.assignTo || 'Unassigned').trim();
+        const optionList = [...employees];
+        if (curAssign && curAssign.toLowerCase() !== 'unassigned' && !optionList.includes(curAssign)) {
+          optionList.unshift(curAssign);
+        }
+
+        const optionsHtml = optionList.map(emp =>
+          `<option value="${escapeHtml(emp)}" ${emp === curAssign ? 'selected' : ''}>${escapeHtml(emp)}</option>`
+        ).join('') + `<option value="Unassigned" ${curAssign.toLowerCase() === 'unassigned' ? 'selected' : ''}>Unassigned</option>`;
+
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50';
         tr.innerHTML = `
@@ -2508,7 +2736,9 @@
             <input type="text" data-index="${index}" data-field="name" value="${escapeHtml(depot.name)}" class="manage-depot-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </td>
           <td class="py-2 px-2">
-            <input type="text" data-index="${index}" data-field="assignTo" value="${escapeHtml(depot.assignTo)}" class="manage-depot-input w-full rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select data-index="${index}" data-field="assignTo" class="manage-depot-input w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              ${optionsHtml}
+            </select>
           </td>
           <td class="py-2 pl-2 text-right">
             <button type="button" data-action="delete-depot" data-index="${index}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition cursor-pointer">
@@ -2523,41 +2753,78 @@
     function renderUserAccessList() {
       const container = document.getElementById('user-access-list');
       container.innerHTML = '';
-      const groups = getGroupedDepots(boardState.depots);
+      const employees = getAllEmployees();
 
-      groups.forEach(g => {
-        const safeKey = toSafeKey(g.assignTo);
+      if (employees.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-xl border border-slate-200">No employees found. Add an employee above to get started.</div>`;
+        return;
+      }
+
+      employees.forEach(empName => {
+        const safeKey = toSafeKey(empName);
         const hasPin = Boolean(userPinsMap[safeKey]);
+        const assignedDepots = (boardState.depots || []).filter(d => (d.assignTo || '').trim() === empName);
+        const depotPreview = assignedDepots.length > 0
+          ? assignedDepots.map(d => d.name).join(', ')
+          : 'No depots assigned yet';
+
         const row = document.createElement('div');
-        row.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-white';
+        row.className = 'p-3.5 rounded-xl border border-slate-200 bg-white space-y-2.5';
         row.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
-              ${escapeHtml(g.assignTo.substring(0, 2).toUpperCase())}
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(g.assignTo)}</span>
-                ${hasPin
-                  ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">PIN Set</span>`
-                  : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Not Set</span>`
-                }
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
+                ${escapeHtml(getInitials(empName))}
               </div>
-              <p class="text-xs text-slate-500">${g.items.length} assigned depot${g.items.length > 1 ? 's' : ''}</p>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(empName)}</span>
+                  ${hasPin
+                    ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">PIN Set</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Not Set</span>`
+                  }
+                </div>
+                <p class="text-xs text-slate-500 truncate" title="${escapeHtml(depotPreview)}">
+                  <strong class="font-medium text-slate-700">${assignedDepots.length} depot${assignedDepots.length === 1 ? '' : 's'}</strong>${assignedDepots.length > 0 ? ` &bull; ${escapeHtml(depotPreview)}` : ' &bull; Unassigned'}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                data-action="open-rename-emp"
+                data-assignee="${escapeHtml(empName)}"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 text-xs font-semibold transition cursor-pointer"
+                title="Edit full name"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                Edit Name
+              </button>
+              <button
+                type="button"
+                data-action="open-remove-emp"
+                data-assignee="${escapeHtml(empName)}"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold transition cursor-pointer"
+                title="Remove or replace employee"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                Remove
+              </button>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
             <input
               type="password"
               data-user-pin-input="${escapeHtml(safeKey)}"
               placeholder="New PIN (min 4)"
-              class="w-36 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              class="w-40 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <button
               type="button"
               data-action="set-user-pin"
-              data-assignee="${escapeHtml(g.assignTo)}"
+              data-assignee="${escapeHtml(empName)}"
               data-safekey="${escapeHtml(safeKey)}"
               class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer"
             >
@@ -2567,17 +2834,97 @@
               <button
                 type="button"
                 data-action="revoke-user-pin"
-                data-assignee="${escapeHtml(g.assignTo)}"
+                data-assignee="${escapeHtml(empName)}"
                 data-safekey="${escapeHtml(safeKey)}"
-                class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold transition cursor-pointer"
+                class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold transition cursor-pointer"
               >
-                Revoke
+                Revoke PIN
               </button>
             ` : ''}
           </div>
         `;
         container.appendChild(row);
       });
+    }
+
+    function openRenameEmpModal(empName) {
+      renamingEmployeeName = empName;
+      document.getElementById('rename-emp-current').textContent = empName;
+      const input = document.getElementById('rename-emp-input');
+      input.value = empName;
+      document.getElementById('rename-emp-error').classList.add('hidden');
+      const modal = document.getElementById('modal-rename-emp');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => { input.focus(); input.select(); }, 50);
+    }
+
+    function closeRenameEmpModal() {
+      const modal = document.getElementById('modal-rename-emp');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      renamingEmployeeName = null;
+    }
+
+    function openRemoveEmpModal(empName) {
+      removingEmployeeName = empName;
+      const assignedDepots = (boardState.depots || []).filter(d => (d.assignTo || '').trim() === empName);
+      const otherEmployees = getAllEmployees().filter(e => e !== empName);
+
+      const summaryEl = document.getElementById('remove-emp-summary');
+      const reassignBox = document.getElementById('remove-emp-reassign-box');
+      const targetSelect = document.getElementById('remove-emp-target');
+      const newFields = document.getElementById('remove-emp-new-fields');
+      const confirmBtn = document.getElementById('btn-confirm-remove-emp');
+
+      document.getElementById('remove-emp-warn-name').textContent = empName;
+      document.getElementById('remove-emp-error').classList.add('hidden');
+      document.getElementById('remove-emp-new-name').value = '';
+      document.getElementById('remove-emp-new-pin').value = '';
+
+      if (assignedDepots.length > 0) {
+        const namesList = assignedDepots.map(d => d.name).join(', ');
+        summaryEl.innerHTML = `<strong class="text-slate-900">${escapeHtml(empName)}</strong> currently has <strong class="text-slate-900">${assignedDepots.length} assigned depot${assignedDepots.length === 1 ? '' : 's'}</strong> (${escapeHtml(namesList)}). Choose who should take over these depots:`;
+        reassignBox.classList.remove('hidden');
+
+        targetSelect.innerHTML = '';
+        const newOpt = document.createElement('option');
+        newOpt.value = '__NEW__';
+        newOpt.textContent = '+ Transfer to a New Replacement Employee';
+        targetSelect.appendChild(newOpt);
+
+        otherEmployees.forEach(other => {
+          const opt = document.createElement('option');
+          opt.value = other;
+          opt.textContent = `Transfer to: ${other}`;
+          targetSelect.appendChild(opt);
+        });
+
+        const unOpt = document.createElement('option');
+        unOpt.value = 'Unassigned';
+        unOpt.textContent = 'Leave Depots Unassigned';
+        targetSelect.appendChild(unOpt);
+
+        targetSelect.value = otherEmployees.length > 0 ? otherEmployees[0] : '__NEW__';
+        newFields.classList.toggle('hidden', targetSelect.value !== '__NEW__');
+        confirmBtn.textContent = 'Remove & Reassign';
+      } else {
+        summaryEl.innerHTML = `<strong class="text-slate-900">${escapeHtml(empName)}</strong> currently has no assigned depots.`;
+        reassignBox.classList.add('hidden');
+        newFields.classList.add('hidden');
+        confirmBtn.textContent = 'Remove Employee';
+      }
+
+      const modal = document.getElementById('modal-remove-emp');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRemoveEmpModal() {
+      const modal = document.getElementById('modal-remove-emp');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      removingEmployeeName = null;
     }
 
     // =========================================================================
@@ -3002,7 +3349,47 @@
         );
       });
 
-      // User Access Tab: Set / Update / Revoke Employee PIN
+      // Add New Employee (Tab 2)
+      document.getElementById('form-add-employee').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('new-employee-name');
+        const pinInput = document.getElementById('new-employee-pin');
+        const fullName = nameInput.value.trim();
+        const rawPin = pinInput.value.trim();
+
+        if (!fullName || fullName.toLowerCase() === 'unassigned') {
+          showToast('Please enter a valid employee full name.', 'error');
+          return;
+        }
+        const existing = getAllEmployees();
+        if (existing.some(emp => emp.toLowerCase() === fullName.toLowerCase())) {
+          showToast(`"${fullName}" already exists in the employee list.`, 'error');
+          nameInput.focus();
+          return;
+        }
+        if (rawPin && rawPin.length < 4) {
+          showToast('Initial PIN must be at least 4 characters (or leave blank).', 'error');
+          pinInput.focus();
+          return;
+        }
+
+        const safeKey = toSafeKey(fullName);
+        const pinHash = rawPin ? await hashPin(rawPin) : '';
+
+        boardState.employees = [...existing, fullName];
+        if (pinHash) {
+          userPinsMap[safeKey] = pinHash;
+          saveUserPinsToLocal(userPinsMap);
+        }
+
+        commitLocalAndSync('addEmployee', { name: fullName, safeKey, pinHash }).then(() => {
+          e.target.reset();
+          renderLoginOptions();
+          showToast(`Added employee: ${fullName}`);
+        });
+      });
+
+      // Employees & Access Tab: PIN + Rename + Remove actions
       document.getElementById('user-access-list').addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
@@ -3031,7 +3418,160 @@
           enqueueSheetWrite('revokeUserPin', { safeKey });
           renderUserAccessList();
           showToast(`Access PIN revoked for ${assignee}`, 'info');
+        } else if (action === 'open-rename-emp') {
+          openRenameEmpModal(assignee);
+        } else if (action === 'open-remove-emp') {
+          openRemoveEmpModal(assignee);
         }
+      });
+
+      // Rename Employee Modal Listeners
+      document.getElementById('btn-close-rename-emp').addEventListener('click', closeRenameEmpModal);
+      document.getElementById('btn-cancel-rename-emp').addEventListener('click', closeRenameEmpModal);
+      document.getElementById('form-rename-emp').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!renamingEmployeeName) return;
+        const oldName = renamingEmployeeName;
+        const newName = document.getElementById('rename-emp-input').value.trim();
+        const errEl = document.getElementById('rename-emp-error');
+        errEl.classList.add('hidden');
+
+        if (!newName || newName.toLowerCase() === 'unassigned') {
+          errEl.textContent = 'Please enter a valid full name.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (newName === oldName) {
+          closeRenameEmpModal();
+          return;
+        }
+        const conflict = getAllEmployees().some(
+          emp => emp !== oldName && emp.toLowerCase() === newName.toLowerCase()
+        );
+        if (conflict) {
+          errEl.textContent = `An employee named "${newName}" already exists.`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const oldSafeKey = toSafeKey(oldName);
+        const newSafeKey = toSafeKey(newName);
+
+        // Optimistic local update across depots, employees, signatures, and PINs
+        boardState.depots = boardState.depots.map(d =>
+          (d.assignTo || '').trim() === oldName ? { ...d, assignTo: newName } : d
+        );
+        boardState.employees = getAllEmployees().map(emp => emp === oldName ? newName : emp);
+
+        if (boardState.groupSignatures[oldSafeKey]) {
+          const oldSig = boardState.groupSignatures[oldSafeKey];
+          boardState.groupSignatures[newSafeKey] = {
+            name: oldSig.name === oldName ? newName : oldSig.name,
+            date: oldSig.date
+          };
+          if (oldSafeKey !== newSafeKey) delete boardState.groupSignatures[oldSafeKey];
+        }
+
+        if (userPinsMap[oldSafeKey]) {
+          userPinsMap[newSafeKey] = userPinsMap[oldSafeKey];
+          if (oldSafeKey !== newSafeKey) delete userPinsMap[oldSafeKey];
+          saveUserPinsToLocal(userPinsMap);
+        }
+
+        if (localFilterAssign === oldName) localFilterAssign = newName;
+
+        closeRenameEmpModal();
+        renderLoginOptions();
+        commitLocalAndSync('renameEmployee', { oldName, oldSafeKey, newName, newSafeKey })
+          .then(() => showToast(`Renamed "${oldName}" to "${newName}"`));
+      });
+
+      // Remove / Replace Employee Modal Listeners
+      document.getElementById('btn-close-remove-emp').addEventListener('click', closeRemoveEmpModal);
+      document.getElementById('btn-cancel-remove-emp').addEventListener('click', closeRemoveEmpModal);
+      document.getElementById('remove-emp-target').addEventListener('change', (e) => {
+        const showNew = e.target.value === '__NEW__';
+        document.getElementById('remove-emp-new-fields').classList.toggle('hidden', !showNew);
+        if (showNew) document.getElementById('remove-emp-new-name').focus();
+      });
+      document.getElementById('form-remove-emp').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!removingEmployeeName) return;
+
+        const oldName = removingEmployeeName;
+        const oldSafeKey = toSafeKey(oldName);
+        const assignedDepots = (boardState.depots || []).filter(d => (d.assignTo || '').trim() === oldName);
+        const errEl = document.getElementById('remove-emp-error');
+        errEl.classList.add('hidden');
+
+        let reassignTo = 'Unassigned';
+        let newReplacementName = '';
+        let newReplacementSafeKey = '';
+        let newReplacementPinHash = '';
+
+        if (assignedDepots.length > 0) {
+          const selected = document.getElementById('remove-emp-target').value;
+          if (selected === '__NEW__') {
+            newReplacementName = document.getElementById('remove-emp-new-name').value.trim();
+            const rawPin = document.getElementById('remove-emp-new-pin').value.trim();
+            if (!newReplacementName || newReplacementName.toLowerCase() === 'unassigned') {
+              errEl.textContent = 'Please enter the new replacement employee full name.';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            if (getAllEmployees().some(emp => emp.toLowerCase() === newReplacementName.toLowerCase())) {
+              errEl.textContent = `"${newReplacementName}" already exists. Select them from the dropdown above.`;
+              errEl.classList.remove('hidden');
+              return;
+            }
+            if (rawPin && rawPin.length < 4) {
+              errEl.textContent = 'Replacement PIN must be at least 4 characters (or leave blank).';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            newReplacementSafeKey = toSafeKey(newReplacementName);
+            newReplacementPinHash = rawPin ? await hashPin(rawPin) : '';
+            reassignTo = newReplacementName;
+          } else {
+            reassignTo = selected || 'Unassigned';
+          }
+        }
+
+        // Optimistic local updates
+        if (assignedDepots.length > 0) {
+          boardState.depots = boardState.depots.map(d =>
+            (d.assignTo || '').trim() === oldName ? { ...d, assignTo: reassignTo } : d
+          );
+        }
+
+        const nextEmployees = getAllEmployees().filter(emp => emp !== oldName);
+        if (newReplacementName) nextEmployees.push(newReplacementName);
+        boardState.employees = nextEmployees;
+
+        delete boardState.groupSignatures[oldSafeKey];
+        delete userPinsMap[oldSafeKey];
+        if (newReplacementName && newReplacementPinHash) {
+          userPinsMap[newReplacementSafeKey] = newReplacementPinHash;
+        }
+        saveUserPinsToLocal(userPinsMap);
+
+        if (localFilterAssign === oldName) localFilterAssign = 'ALL';
+
+        closeRemoveEmpModal();
+        renderLoginOptions();
+        commitLocalAndSync('deleteEmployee', {
+          name: oldName,
+          safeKey: oldSafeKey,
+          reassignTo,
+          newReplacementName,
+          newReplacementSafeKey,
+          newReplacementPinHash
+        }).then(() => {
+          const msg = assignedDepots.length > 0
+            ? `Removed ${oldName} & reassigned ${assignedDepots.length} depot(s) to ${reassignTo}`
+            : `Removed employee ${oldName}`;
+          showToast(msg, 'info');
+        });
       });
 
       // Admin PIN Security Tab: Change Admin PIN

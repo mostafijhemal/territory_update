@@ -163,6 +163,18 @@ function doPost(e) {
         handleRevokeUserPin_(p);
         break;
 
+      case 'addEmployee':
+        handleAddEmployee_(p);
+        break;
+
+      case 'renameEmployee':
+        handleRenameEmployee_(p);
+        break;
+
+      case 'deleteEmployee':
+        handleDeleteEmployee_(p);
+        break;
+
       default:
         return jsonResponse_({ ok: false, error: 'Unknown action: ' + action });
     }
@@ -403,14 +415,33 @@ function getFullPayload_() {
     }
   }
 
-  // 5. User PINs
+  // 5. User PINs & Registered Employee Directory
   var userPins = {};
+  var employees = [];
+  var empSeen = {};
+
+  function addEmp_(nameStr) {
+    var clean = String(nameStr || '').trim();
+    if (!clean || clean.toLowerCase() === 'unassigned') return;
+    var key = clean.toLowerCase();
+    if (!empSeen[key]) {
+      empSeen[key] = true;
+      employees.push(clean);
+    }
+  }
+
+  for (var di = 0; di < depots.length; di++) {
+    addEmp_(depots[di].assignTo);
+  }
+
   var pinsSheet = ss.getSheetByName(SHEET_NAMES.USER_PINS);
   if (pinsSheet && pinsSheet.getLastRow() > 1) {
     var pVals = pinsSheet.getRange(2, 1, pinsSheet.getLastRow() - 1, 3).getValues();
     for (var u = 0; u < pVals.length; u++) {
       var uKey = String(pVals[u][0] || '').trim();
+      var uName = String(pVals[u][1] || '').trim();
       var uHash = String(pVals[u][2] || '').trim();
+      if (uName) addEmp_(uName);
       if (uKey && uHash) userPins[uKey] = uHash;
     }
   }
@@ -422,6 +453,7 @@ function getFullPayload_() {
       month: settingsMap.month || 'December',
       year: settingsMap.year || '2026',
       depots: depots,
+      employees: employees,
       checks: checks,
       groupSignatures: groupSignatures,
       summary: summary
@@ -707,6 +739,13 @@ function handleSetUserPin_(p) {
   sheet.getRange(sheet.getLastRow(), 1, 1, 3).setNumberFormat('@');
 }
 
+function toSafeKey_(str) {
+  return String(str || 'Unassigned')
+    .trim()
+    .replace(/[.#$\[\]\/]/g, '_')
+    .replace(/\s+/g, '_');
+}
+
 function handleRevokeUserPin_(p) {
   var safeKey = String(p.safeKey || '').trim();
   if (!safeKey) return;
@@ -717,8 +756,165 @@ function handleRevokeUserPin_(p) {
     var keys = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
     for (var i = 0; i < keys.length; i++) {
       if (String(keys[i][0] || '').trim() === safeKey) {
-        sheet.deleteRow(i + 2);
+        // Clear PIN Hash only so employee remains registered in directory
+        sheet.getRange(i + 2, 3).setNumberFormat('@').setValue('');
         return;
+      }
+    }
+  }
+}
+
+function handleAddEmployee_(p) {
+  var name = String(p.name || '').trim();
+  if (!name || name.toLowerCase() === 'unassigned') return;
+  var safeKey = String(p.safeKey || toSafeKey_(name)).trim();
+  var pinHash = String(p.pinHash || '').trim();
+
+  var sheet = getSpreadsheet_().getSheetByName(SHEET_NAMES.USER_PINS);
+  var lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    var vals = sheet.getRange(2, 1, lastRow - 1, 3).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      var k = String(vals[i][0] || '').trim();
+      var n = String(vals[i][1] || '').trim();
+      if (k === safeKey || n.toLowerCase() === name.toLowerCase()) {
+        sheet.getRange(i + 2, 1, 1, 3).setNumberFormat('@').setValues([[
+          safeKey,
+          name,
+          pinHash || String(vals[i][2] || '').trim()
+        ]]);
+        return;
+      }
+    }
+  }
+  sheet.appendRow([safeKey, name, pinHash]);
+  sheet.getRange(sheet.getLastRow(), 1, 1, 3).setNumberFormat('@');
+}
+
+function handleRenameEmployee_(p) {
+  var oldName = String(p.oldName || '').trim();
+  var newName = String(p.newName || '').trim();
+  if (!oldName || !newName || oldName === newName) return;
+
+  var oldSafeKey = String(p.oldSafeKey || toSafeKey_(oldName)).trim();
+  var newSafeKey = String(p.newSafeKey || toSafeKey_(newName)).trim();
+  var ss = getSpreadsheet_();
+
+  // 1. Update Assign To across all matching Depots
+  var depotsSheet = ss.getSheetByName(SHEET_NAMES.DEPOTS);
+  if (depotsSheet && depotsSheet.getLastRow() > 1) {
+    var dRange = depotsSheet.getRange(2, 3, depotsSheet.getLastRow() - 1, 1);
+    var dVals = dRange.getValues();
+    var changed = false;
+    for (var i = 0; i < dVals.length; i++) {
+      if (String(dVals[i][0] || '').trim() === oldName) {
+        dVals[i][0] = newName;
+        changed = true;
+      }
+    }
+    if (changed) dRange.setValues(dVals);
+  }
+
+  // 2. Update Signatures tab key & assignee name
+  var sigSheet = ss.getSheetByName(SHEET_NAMES.SIGNATURES);
+  if (sigSheet && sigSheet.getLastRow() > 1) {
+    var sVals = sigSheet.getRange(2, 1, sigSheet.getLastRow() - 1, 4).getValues();
+    for (var s = 0; s < sVals.length; s++) {
+      var sKey = String(sVals[s][0] || '').trim();
+      if (sKey === oldSafeKey) {
+        var curSigner = String(sVals[s][2] || '').trim();
+        var updatedSigner = (curSigner === oldName) ? newName : curSigner;
+        sigSheet.getRange(s + 2, 1, 1, 4).setNumberFormat('@').setValues([[
+          newSafeKey,
+          newName,
+          updatedSigner,
+          String(sVals[s][3] || '').trim()
+        ]]);
+        break;
+      }
+    }
+  }
+
+  // 3. Update UserPins tab (preserve existing PIN hash)
+  var pinsSheet = ss.getSheetByName(SHEET_NAMES.USER_PINS);
+  if (pinsSheet) {
+    var foundRow = -1;
+    var existingHash = '';
+    if (pinsSheet.getLastRow() > 1) {
+      var pVals = pinsSheet.getRange(2, 1, pinsSheet.getLastRow() - 1, 3).getValues();
+      for (var u = 0; u < pVals.length; u++) {
+        var uKey = String(pVals[u][0] || '').trim();
+        var uName = String(pVals[u][1] || '').trim();
+        if (uKey === oldSafeKey || uName === oldName) {
+          foundRow = u + 2;
+          existingHash = String(pVals[u][2] || '').trim();
+          break;
+        }
+      }
+    }
+    if (foundRow !== -1) {
+      pinsSheet.getRange(foundRow, 1, 1, 3).setNumberFormat('@').setValues([[newSafeKey, newName, existingHash]]);
+    } else {
+      pinsSheet.appendRow([newSafeKey, newName, '']);
+      pinsSheet.getRange(pinsSheet.getLastRow(), 1, 1, 3).setNumberFormat('@');
+    }
+  }
+}
+
+function handleDeleteEmployee_(p) {
+  var name = String(p.name || '').trim();
+  if (!name) return;
+  var safeKey = String(p.safeKey || toSafeKey_(name)).trim();
+  var newRepName = String(p.newReplacementName || '').trim();
+  var reassignTo = String(p.reassignTo || '').trim();
+  var targetAssignee = newRepName || reassignTo || 'Unassigned';
+
+  var ss = getSpreadsheet_();
+
+  // 1. Register new replacement employee if provided
+  if (newRepName && newRepName.toLowerCase() !== 'unassigned') {
+    handleAddEmployee_({
+      name: newRepName,
+      safeKey: String(p.newReplacementSafeKey || toSafeKey_(newRepName)).trim(),
+      pinHash: String(p.newReplacementPinHash || '').trim()
+    });
+  }
+
+  // 2. Reassign or unassign all depots belonging to the removed employee
+  var depotsSheet = ss.getSheetByName(SHEET_NAMES.DEPOTS);
+  if (depotsSheet && depotsSheet.getLastRow() > 1) {
+    var dRange = depotsSheet.getRange(2, 3, depotsSheet.getLastRow() - 1, 1);
+    var dVals = dRange.getValues();
+    var changed = false;
+    for (var i = 0; i < dVals.length; i++) {
+      if (String(dVals[i][0] || '').trim() === name) {
+        dVals[i][0] = targetAssignee;
+        changed = true;
+      }
+    }
+    if (changed) dRange.setValues(dVals);
+  }
+
+  // 3. Remove departing employee's signature
+  var sigSheet = ss.getSheetByName(SHEET_NAMES.SIGNATURES);
+  if (sigSheet && sigSheet.getLastRow() > 1) {
+    var sVals = sigSheet.getRange(2, 1, sigSheet.getLastRow() - 1, 1).getValues();
+    for (var s = sVals.length - 1; s >= 0; s--) {
+      if (String(sVals[s][0] || '').trim() === safeKey) {
+        sigSheet.deleteRow(s + 2);
+      }
+    }
+  }
+
+  // 4. Remove departing employee from UserPins (immediately revokes login access)
+  var pinsSheet = ss.getSheetByName(SHEET_NAMES.USER_PINS);
+  if (pinsSheet && pinsSheet.getLastRow() > 1) {
+    var pVals = pinsSheet.getRange(2, 1, pinsSheet.getLastRow() - 1, 2).getValues();
+    for (var u = pVals.length - 1; u >= 0; u--) {
+      var uKey = String(pVals[u][0] || '').trim();
+      var uName = String(pVals[u][1] || '').trim();
+      if (uKey === safeKey || uName === name) {
+        pinsSheet.deleteRow(u + 2);
       }
     }
   }
